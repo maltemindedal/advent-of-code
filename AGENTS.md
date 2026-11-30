@@ -48,6 +48,10 @@ Dependencies:
 - ty is 0.0.x with `all = "error"`, so a ty bump can add failing rules: read its changelog and raise the floor to the version you verified. The `z3-solver>=4.12.4` floor stays low because the suite passes on 4.12.4.0; `.github/dependabot.yml` sets `versioning-strategy: increase-if-necessary` so Dependabot leaves it alone, and `tests/test_project_policy.py` fails if it rises anyway.
 - Leave release timing to Dependabot's default cooldown (the owner removed the 7-day `cooldown` and the waiting rule for manual upgrades in `b9f512f`). `tests/test_project_policy.py` rejects a `cooldown` or `exclude-newer`; do not skip a release for its age either.
 
+Agent skills:
+
+- Skills live in `.agents/skills/<name>/`, the copy Codex and other agents read. Claude Code loads project skills only from `.claude/skills/`, so each skill also has a relative symlink there: `.claude/skills/<name>` -> `../../.agents/skills/<name>`. A new skill needs both, and the link is committed as a symlink, not a copy.
+
 ## Cursor Cloud specific instructions
 
 - The environment comes from `.cursor/environment.json`: uv, the CI matrix's Pythons (read from `.github/workflows/ci.yml`; keep that matrix a one-line list), and `uv sync --locked --all-groups`. Details are in [`docs/reference/configuration.md`](docs/reference/configuration.md#cursorenvironmentjson).
