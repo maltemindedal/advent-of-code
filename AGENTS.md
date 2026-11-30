@@ -16,7 +16,7 @@ uv run --no-sync ruff format --check .
 uv run --no-sync ty check
 ```
 
-- End to end with kept evidence: `.agents/skills/verify-advent-of-code/scripts/verify.sh all` (the gate, then every day on its sample compared with the pinned output; see its `SKILL.md`).
+- End to end with kept evidence: `.agents/skills/verify-advent-of-code/scripts/verify.sh all` (the gate, then every day on its sample compared with the pinned output; see its `SKILL.md`). Without real puzzle inputs it ends in `RESULT: PASS with SKIP (all)`; that skip is expected.
 - One test: `uv run --no-sync pytest tests/2025/test_01.py::test_sample_parts`
 - One day's printed output: `uv run --no-sync pytest 'tests/test_cli.py::test_run_prints_sample_answers[2025-7]'` (the id is the year and the unpadded day).
 - A day on its committed sample: `uv run python -c "import runpy; runpy.run_path('2025/01/main.py')['run']('sample')"`
@@ -51,11 +51,6 @@ Dependencies:
 Agent skills:
 
 - Skills live in `.agents/skills/<name>/`, the copy Codex and other agents read. Claude Code loads project skills only from `.claude/skills/`, so each skill also has a relative symlink there: `.claude/skills/<name>` -> `../../.agents/skills/<name>`. A new skill needs both, and the link is committed as a symlink, not a copy.
-
-## Cursor Cloud specific instructions
-
-- The environment comes from `.cursor/environment.json`: uv, the CI matrix's Pythons (read from `.github/workflows/ci.yml`; keep that matrix a one-line list), and `uv sync --locked --all-groups`. Details are in [`docs/reference/configuration.md`](docs/reference/configuration.md#cursorenvironmentjson).
-- The gate is `.agents/skills/verify-advent-of-code/scripts/verify.sh all`. It ends in `RESULT: PASS with SKIP (all)` because no real puzzle inputs exist there; that skip is expected.
 
 ## Gotchas
 
