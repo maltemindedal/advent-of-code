@@ -64,6 +64,7 @@ tests/           pytest suite: per-day tests in tests/<year>/, plus utils and ou
 docs/            documentation
 .github/         CI workflow and Dependabot configuration
 .agents/         verify-advent-of-code, a skill for AI coding agents
+.claude/         a symlink to that skill, which is where Claude Code loads skills from
 AGENTS.md        guidelines for AI coding agents
 CONTRIBUTING.md  checks and conventions for contributors
 LICENSE          MIT License for the code
