@@ -100,7 +100,7 @@ ruff 0.16 includes Markdown files when formatting and reformats their fenced `py
 | Runner | `ubuntu-24.04`, 15-minute timeout per job. |
 | Matrix | Python `3.11`, `3.12`, `3.13`, `3.14`, with `fail-fast: false`. |
 | Environment | `UV_PYTHON` is set to the matrix Python, so uv uses the interpreter that `actions/setup-python` installed. |
-| Actions | `actions/checkout` v7.0.1, `actions/setup-python` v7.0.0, `astral-sh/setup-uv` v10.2.0 (uv cache enabled and pruned), each pinned by commit SHA. |
+| Actions | `actions/checkout` v7.0.1, `actions/setup-python` v7.1.0, `astral-sh/setup-uv` v10.3.3 (uv cache enabled and pruned), each pinned by commit SHA. |
 | Steps | Install, test, lint, format check, type check: the CI column of the [command reference](cli.md#summary). |
 
 The uv version CI uses is not pinned. With no `version` input and no `required-version` in `pyproject.toml`, `setup-uv` installs the latest uv release (per the [setup-uv README](https://github.com/astral-sh/setup-uv), checked 2026-10-05).
