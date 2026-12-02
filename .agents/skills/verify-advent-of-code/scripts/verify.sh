@@ -51,7 +51,7 @@ doctor() {
   run sync uv sync --locked --all-groups || { echo "  FAIL uv sync --locked --all-groups (stale uv.lock?)"; return 1; }
   local pv; pv="$(uv run --no-sync python -c 'import sys; print("%d.%d" % sys.version_info[:2])')"
   if uv run --no-sync python -c 'import sys; sys.exit(sys.version_info < (3, 11))'; then echo "  PASS python $pv >= 3.11"; else echo "  FAIL python $pv < 3.11"; return 1; fi
-  echo "days: $(ls -d [0-9][0-9][0-9][0-9]/[0-9][0-9]/main.py 2>/dev/null | wc -l) day scripts"
+  echo "days: $(ls -d src/[0-9][0-9][0-9][0-9]/[0-9][0-9]/main.py 2>/dev/null | wc -l) day scripts"
 }
 
 # CI's steps in order.
@@ -67,8 +67,8 @@ test_gate() {
 # with the pinned EXPECTED_SAMPLE_OUTPUT in tests/test_cli.py.
 days() {
   local f y d name total=0 bad=0
-  for f in [0-9][0-9][0-9][0-9]/[0-9][0-9]/main.py; do
-    y="${f%%/*}"; d="${f#*/}"; d="${d%%/*}"; name="day-$y-$d"; total=$((total + 1))
+  for f in src/[0-9][0-9][0-9][0-9]/[0-9][0-9]/main.py; do
+    y="${f#src/}"; y="${y%%/*}"; d="${f#src/*/}"; d="${d%%/*}"; name="day-$y-$d"; total=$((total + 1))
     run "$name" uv run --no-sync python -c "import runpy; runpy.run_path('$f')['run']('sample')"
     uv run --no-sync python -c "from tests.test_cli import EXPECTED_SAMPLE_OUTPUT as E; print(E.get(($y, ${d#0}), '<unpinned>'), end='')" > "$ART/$name.expected"
     if [ "$(cat "$ART/$name.exit")" = 0 ] && cmp -s "$ART/$name.expected" "$ART/$name.stdout"; then
@@ -84,8 +84,8 @@ days() {
 # Real puzzle inputs are git-ignored and never in the repo or CI.
 real() {
   local f y d inp n=0
-  for f in [0-9][0-9][0-9][0-9]/[0-9][0-9]/main.py; do
-    y="${f%%/*}"; d="${f#*/}"; d="${d%%/*}"; inp="inputs/$y/$d.txt"
+  for f in src/[0-9][0-9][0-9][0-9]/[0-9][0-9]/main.py; do
+    y="${f#src/}"; y="${y%%/*}"; d="${f#src/*/}"; d="${d%%/*}"; inp="inputs/$y/$d.txt"
     [ -f "$inp" ] || continue
     n=$((n + 1))
     run "real-$y-$d" uv run --no-sync python -c "import runpy; runpy.run_path('$f')['run']()"

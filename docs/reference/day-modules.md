@@ -4,7 +4,7 @@ The layout every solution module follows, and an index of the functions each day
 
 ## Module layout
 
-Each puzzle day is one file, `<year>/<DD>/main.py`, for example `2025/01/main.py`. The year and day folders are plain directories, not Python packages. Their names are not valid identifiers, so `import 2025.01.main` is a syntax error; load a module by file path instead (see [Running a day](../guides/running-a-day.md#call-the-functions-from-python)).
+Each puzzle day is one file, `src/<year>/<DD>/main.py`, for example `src/2025/01/main.py`. The year and day folders are plain directories, not Python packages. Their names are not valid identifiers, so `import 2025.01.main` is a syntax error; load a module by file path instead (see [Running a day](../guides/running-a-day.md#call-the-functions-from-python)).
 
 Every module defines:
 

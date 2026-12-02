@@ -9,7 +9,7 @@ The file layout and naming rules for inputs are in [API reference: input file la
 Save your input as `inputs/<year>/<DD>.txt`, then run the module as a script:
 
 ```bash
-uv run python 2025/07/main.py
+uv run python src/2025/07/main.py
 ```
 
 ```text
@@ -24,7 +24,7 @@ Running as a script always reads the real input; it has no flags.
 Call `run` with the variant name:
 
 ```bash
-uv run python -c "import runpy; runpy.run_path('2025/07/main.py')['run']('sample')"
+uv run python -c "import runpy; runpy.run_path('src/2025/07/main.py')['run']('sample')"
 ```
 
 ```text
@@ -39,7 +39,7 @@ The expected sample output for every 2025 day is listed in [Day modules: 2025 sa
 Save the file next to the real input with a variant suffix, for example `inputs/2025/07.edge-case.txt`, and pass the suffix to `run`:
 
 ```bash
-uv run python -c "import runpy; runpy.run_path('2025/07/main.py')['run']('edge-case')"
+uv run python -c "import runpy; runpy.run_path('src/2025/07/main.py')['run']('edge-case')"
 ```
 
 Git ignores every variant except `sample`, so the file stays on your machine.
@@ -53,7 +53,7 @@ import runpy
 
 from utils import read_input_lines
 
-day08 = runpy.run_path("2025/08/main.py")
+day08 = runpy.run_path("src/2025/08/main.py")
 points = day08["parse_input"](read_input_lines(2025, 8, "sample"))
 print(day08["part1"](points, pairs_to_connect=10))  # 40, the puzzle's example answer
 ```
@@ -68,4 +68,4 @@ Save this as a file and run it with `uv run python <file>` from the repository r
 | --- | --- | --- |
 | `FileNotFoundError: Input for 2025 day 7 not found at .../inputs/2025/07.txt` | The input file is missing or misnamed. | Save it at the path in the message. The day is zero-padded: `07.txt`, not `7.txt`. |
 | `ModuleNotFoundError: No module named 'utils'` | The script ran with a Python outside the project environment, or `uv run` was called from outside the repository. | Run `uv run python` from inside the repository; run `uv sync` first if `.venv/` is missing. |
-| `FileNotFoundError: [Errno 2] No such file or directory: '<cwd>/2025/07/main.py'` | `runpy.run_path` got a relative path from another directory. | Run from the repository root, or pass an absolute path. |
+| `FileNotFoundError: [Errno 2] No such file or directory: '<cwd>/src/2025/07/main.py'` | `runpy.run_path` got a relative path from another directory. | Run from the repository root, or pass an absolute path. |

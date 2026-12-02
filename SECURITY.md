@@ -10,7 +10,7 @@ The solutions run locally: each one reads an input file under `inputs/` and prin
 
 In scope:
 
-- The code in this repository: the day modules, `utils/` and `tests/`.
+- The code in this repository: the day modules, `src/utils/` and `tests/`.
 - The CI workflow and Dependabot configuration under `.github/`.
 - A secret, credential or real puzzle input committed by mistake.
 

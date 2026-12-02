@@ -10,9 +10,9 @@ The repository holds one person's Advent of Code solutions across years, in one 
 
 | Component | Location | Role |
 | --- | --- | --- |
-| Day modules | `<year>/<DD>/main.py` | One script per puzzle: parse the input, compute both parts, print them. |
-| `utils.io` | `utils/io.py` | Maps `(year, day, variant)` to a file under `inputs/` and reads it. |
-| `utils.z3_helpers` | `utils/z3_helpers.py` | Typed wrappers around the z3 solver, used by 2025 day 10. |
+| Day modules | `src/<year>/<DD>/main.py` | One script per puzzle: parse the input, compute both parts, print them. |
+| `utils.io` | `src/utils/io.py` | Maps `(year, day, variant)` to a file under `inputs/` and reads it. |
+| `utils.z3_helpers` | `src/utils/z3_helpers.py` | Typed wrappers around the z3 solver, used by 2025 day 10. |
 | Inputs | `inputs/<year>/` | Puzzle inputs. Only `*.sample.txt` files are committed. |
 | Tests | `tests/` | Per-day tests, `utils` tests and a test of every day's printed output. |
 | CI | `.github/workflows/ci.yml` | Tests on Python 3.11 to 3.14; lint, format and type checks. |
@@ -36,9 +36,9 @@ flowchart LR
 
 ## How imports resolve
 
-Day modules import `utils` even though they sit two directories below it. When Python runs `2025/01/main.py`, it puts `2025/01/` on `sys.path`, not the repository root. The import works because `[tool.uv] package = true` makes `uv sync` install the project in editable mode, and the editable install adds the repository root to `sys.path` for every interpreter in `.venv/`. That is why scripts must run through `uv run` (or the `.venv` interpreter).
+All code lives under `src/`: the year folders and the `utils` package side by side. Day modules import `utils` even though it is not in their own folder. When Python runs `src/2025/01/main.py`, it puts `src/2025/01/` on `sys.path`, not `src/`. The import works because `[tool.uv] package = true` makes `uv sync` install the project in editable mode, and the editable install of the `src/utils` package adds `src/` to `sys.path` for every interpreter in `.venv/`. That is why scripts must run through `uv run` (or the `.venv` interpreter).
 
-The day folders are not packages, and their names are not valid Python identifiers: `import 2025.01.main` is a syntax error. The tests therefore load each `main.py` by file path with `importlib`, through `load_day(year, day)` in `tests/_helpers.py`. It is the only test code that knows the `<year>/<DD>/main.py` layout: it builds the path, registers the module under a unique name such as `aoc2025_day01`, and loads each day once per session. Each test file declares a `Protocol` for the module it loads, which gives ty the types that a path-based import cannot provide.
+The day folders are not packages, and their names are not valid Python identifiers: `import 2025.01.main` is a syntax error. The tests therefore load each `main.py` by file path with `importlib`, through `load_day(year, day)` in `tests/_helpers.py`. It is the only test code that knows the `src/<year>/<DD>/main.py` layout: it builds the path, registers the module under a unique name such as `aoc2025_day01`, and loads each day once per session. Each test file declares a `Protocol` for the module it loads, which gives ty the types that a path-based import cannot provide.
 
 `utils.io` resolves `inputs/` relative to its own file, so input paths do not depend on the working directory.
 
@@ -47,7 +47,7 @@ The day folders are not packages, and their names are not valid Python identifie
 The suite has four layers:
 
 1. **Sample tests** in `tests/<year>/test_<DD>.py` check each part against the expected answer for the committed sample input. Many days add edge cases and error paths.
-2. **Output tests** in `tests/test_cli.py` pin the exact text `run("sample")` prints for every `<year>/<DD>/main.py` in the repository, and fail when a day has no pinned entry. They protect the `Part 1:`/`Part 2:` labels and the `YEAR`/`DAY` wiring, which the sample tests bypass; `YEAR` and `DAY` are also checked directly against the module's folder.
+2. **Output tests** in `tests/test_cli.py` pin the exact text `run("sample")` prints for every `src/<year>/<DD>/main.py` in the repository, and fail when a day has no pinned entry. They protect the `Part 1:`/`Part 2:` labels and the `YEAR`/`DAY` wiring, which the sample tests bypass; `YEAR` and `DAY` are also checked directly against the module's folder.
 3. **Reference tests** for days whose algorithm was rewritten for speed (2025 days 8 and 9). The test file carries a simple reference implementation of the slower approach the solution replaced, and requires the optimised version to match it on generated inputs (`cc760bb`, `9bc0312`).
 4. **Policy tests** in `tests/test_project_policy.py` read `pyproject.toml` and `.github/dependabot.yml` and fail on owner decisions that were undone before: a raised `z3-solver` floor (`942388f`) and a release delay (`e9a074a`, removed in `b9f512f`). Each failure message names the fix.
 
