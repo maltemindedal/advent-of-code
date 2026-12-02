@@ -57,6 +57,10 @@ No test needs a real puzzle input, so the suite runs on a fresh clone and in CI.
 
 The rationale for each decision is recorded in the commit that made it; the hash is given so you can read the full reasoning with `git show <hash>`.
 
+### All code lives under `src/`
+
+The year folders and the `utils` package sit together under `src/`, so the repository root holds only `src/`, `tests/`, `inputs/`, `docs/` and project files, and does not grow a folder with each new year (`038d9b1`). The wheel's package path is `src/utils`, and its editable install puts `src/` on `sys.path`; the year folders stay plain directories, loaded by path as before. `inputs/` stays at the root because it holds data, not code.
+
 ### Real inputs are never committed
 
 Puzzle inputs are not meant to be republished, so `.gitignore` ignores everything under `inputs/` except `*.sample.txt`, whatever the file extension (`8a01355`). `.env` files are ignored too, because that is where an Advent of Code session cookie usually goes. The cost is that a fresh clone can run each day only on its sample until you add your own input.
