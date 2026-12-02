@@ -23,6 +23,7 @@ EXPECTED_SAMPLE_OUTPUT = {
     (2025, 10): "Part 1: 7\nPart 2: 33\n",
     (2025, 11): "Part 1: 5\nPart 2: 0\n",
     (2025, 12): "Solution: 2\n",
+    (2026, 1): "Part 1: 186276\nPart 2: 193050\n",
 }
 
 
