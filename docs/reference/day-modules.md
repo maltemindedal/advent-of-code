@@ -6,7 +6,7 @@ The layout every solution module follows, and an index of the functions each day
 
 Each puzzle day is one file, `<year>/<DD>/main.py`, for example `2025/01/main.py`. The year and day folders are plain directories, not Python packages. Their names are not valid identifiers, so `import 2025.01.main` is a syntax error; load a module by file path instead (see [Running a day](../guides/running-a-day.md#call-the-functions-from-python)).
 
-Every 2025 module defines:
+Every module defines:
 
 | Name | Signature | Purpose |
 | --- | --- | --- |
@@ -60,6 +60,20 @@ What `run("sample")` prints for each day, as pinned in `tests/test_cli.py`:
 | 10 | `Part 1: 7` / `Part 2: 33` | |
 | 11 | `Part 1: 5` / `Part 2: 0` | The sample is the part 1 example and has no `svr` node, so part 2 finds no paths. |
 | 12 | `Solution: 2` | Single line; see [Module layout](#module-layout). |
+
+## 2026 entry points
+
+| Day | `parse_input` returns | `part1` | `part2` |
+| --- | --- | --- | --- |
+| 1 | `list[int]` | `(ids, top=3)`: product of the `top` most common IDs; raises `ValueError` on a tie for place `top` | `(ids, top=3)`: product of the `top` least common IDs; raises `ValueError` on a tie for place `top` |
+
+`parse_input` accepts `list[str]`.
+
+## 2026 sample output
+
+| Day | Output | Note |
+| --- | --- | --- |
+| 1 | `Part 1: 186276` / `Part 2: 193050` | |
 
 ## Other public functions
 
