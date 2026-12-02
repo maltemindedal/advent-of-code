@@ -16,7 +16,7 @@ body:
       id: file
       attributes:
           label: Affected file
-          placeholder: 2025/07/main.py
+          placeholder: src/2025/07/main.py
     - type: textarea
       id: steps
       attributes:
@@ -25,7 +25,7 @@ body:
               The exact commands you ran from the repository root, and which input they read:
               your real input, `sample` or another variant. If it fails only on your real input,
               a smaller input that shows the problem helps.
-          placeholder: uv run python -c "import runpy; runpy.run_path('2025/07/main.py')['run']('sample')"
+          placeholder: uv run python -c "import runpy; runpy.run_path('src/2025/07/main.py')['run']('sample')"
       validations:
           required: true
     - type: textarea

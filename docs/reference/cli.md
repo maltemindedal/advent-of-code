@@ -13,7 +13,7 @@ The project defines no custom scripts (no Makefile, task runner or `[project.scr
 | Lint | `uv run ruff check .` | `uv run --no-sync ruff check .` |
 | Format | `uv run ruff format .` | `uv run --no-sync ruff format --check .` |
 | Type-check | `uv run ty check` | `uv run --no-sync ty check` |
-| Run a day | `uv run python 2025/01/main.py` | not run in CI |
+| Run a day | `uv run python src/2025/01/main.py` | not run in CI |
 
 ### `uv run` versus `uv run --no-sync`
 
@@ -57,7 +57,7 @@ Type-checks the repository with every ty rule set to `error`. The settings, incl
 ## Running a day
 
 ```bash
-uv run python 2025/01/main.py
+uv run python src/2025/01/main.py
 ```
 
 Each `main.py` calls `run()` with no arguments, which reads the real input `inputs/2025/01.txt` and prints the answers. The command works from any directory inside the repository (adjust the path to `main.py`): `uv run` finds the project by searching upward, and input paths are resolved relative to the `utils` package, not the current directory. Run from outside the repository, `uv run` does not find the project and the import of `utils` fails.
@@ -71,7 +71,7 @@ FileNotFoundError: Input for 2025 day 1 not found at <repo>/inputs/2025/01.txt. 
 The script has no command-line flags. To run a day against a sample or another variant input, call `run(variant)` instead:
 
 ```bash
-uv run python -c "import runpy; runpy.run_path('2025/01/main.py')['run']('sample')"
+uv run python -c "import runpy; runpy.run_path('src/2025/01/main.py')['run']('sample')"
 ```
 
 ```text

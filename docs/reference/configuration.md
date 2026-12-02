@@ -23,7 +23,7 @@ The solutions read no environment variables and no configuration files at runtim
 | --- | --- | --- |
 | `build-system.requires` | `["hatchling"]` | Build backend for the editable install. |
 | `build-system.build-backend` | `"hatchling.build"` | Same. |
-| `tool.hatch.build.targets.wheel.packages` | `["utils"]` | `utils` is the only package in the built wheel. The year folders and `tests/` are not packaged. |
+| `tool.hatch.build.targets.wheel.packages` | `["src/utils"]` | `utils` is the only package in the built wheel, installed as top-level `utils`. Because it sits under `src/`, the editable install puts `src/` on `sys.path`, which is how day scripts import it. The year folders and `tests/` are not packaged. |
 
 ### `[tool.uv]`
 
@@ -50,7 +50,7 @@ The `ty` floor names the release this tree was last type-checked against. ty is 
 | `strict` | `true` | Enables `strict_config`, `strict_markers`, `strict_xfail` and `strict_parametrization_ids`: config warnings, unregistered markers, unexpectedly passing `xfail` tests and duplicate parametrize IDs are errors. |
 | `filterwarnings` | `["error"]` | Every warning raised during a test fails it. |
 | `addopts` | `["--import-mode=importlib"]` | Each test file gets a module name derived from its path, so `tests/2025/test_01.py` and a future `tests/2026/test_01.py` can coexist. |
-| `pythonpath` | `["."]` | Adds the repository root to `sys.path`, so tests can import `tests._helpers` and `utils`. |
+| `pythonpath` | `[".", "src"]` | Adds the repository root and `src/` to `sys.path`, so tests can import `tests._helpers` and `utils`. |
 | `testpaths` | `["tests"]` | A bare `pytest` collects only `tests/`. |
 
 ### `[tool.ruff]`

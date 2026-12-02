@@ -1,10 +1,10 @@
 # AGENTS.md
 
-Malte Mindedal's Advent of Code solutions in one uv project: each day is a standalone script, `<year>/<DD>/main.py`, that reads `inputs/<year>/<DD>[.<variant>].txt` and prints its answers, with `utils/` as the only shared code. A change has to keep every day's printed answers, keep real puzzle inputs out of git, and pass ruff and ty at full strictness against the committed `uv.lock`.
+Malte Mindedal's Advent of Code solutions in one uv project: each day is a standalone script, `src/<year>/<DD>/main.py`, that reads `inputs/<year>/<DD>[.<variant>].txt` and prints its answers, with `src/utils/` as the only shared code. A change has to keep every day's printed answers, keep real puzzle inputs out of git, and pass ruff and ty at full strictness against the committed `uv.lock`.
 
 ## Commands
 
-Run everything from the repo root through `uv`: day scripts import `utils` via the project's editable install, so a bare `python 2025/01/main.py` fails with `ModuleNotFoundError`.
+Run everything from the repo root through `uv`: day scripts import `utils` via the project's editable install, so a bare `python src/2025/01/main.py` fails with `ModuleNotFoundError`.
 
 Pre-PR gate, exactly what CI runs (`.github/workflows/ci.yml` runs it on Python 3.11 to 3.14; locally it covers only the `.venv` interpreter):
 
@@ -19,20 +19,20 @@ uv run --no-sync ty check
 - End to end with kept evidence: `.agents/skills/verify-advent-of-code/scripts/verify.sh all` (the gate, then every day on its sample compared with the pinned output; see its `SKILL.md`). Without real puzzle inputs it ends in `RESULT: PASS with SKIP (all)`; that skip is expected.
 - One test: `uv run --no-sync pytest tests/2025/test_01.py::test_sample_parts`
 - One day's printed output: `uv run --no-sync pytest 'tests/test_cli.py::test_run_prints_sample_answers[2025-7]'` (the id is the year and the unpadded day).
-- A day on its committed sample: `uv run python -c "import runpy; runpy.run_path('2025/01/main.py')['run']('sample')"`
+- A day on its committed sample: `uv run python -c "import runpy; runpy.run_path('src/2025/01/main.py')['run']('sample')"`
 
 ## Conventions
 
 Day modules:
 
-- A new day touches `<year>/<DD>/main.py`, `inputs/<year>/<DD>.sample.txt`, `tests/<year>/test_<DD>.py`, an entry keyed `(year, day)` in `EXPECTED_SAMPLE_OUTPUT` in `tests/test_cli.py` (the suite fails without it), the tables in `docs/reference/day-modules.md`, and the day count in `README.md`.
+- A new day touches `src/<year>/<DD>/main.py`, `inputs/<year>/<DD>.sample.txt`, `tests/<year>/test_<DD>.py`, an entry keyed `(year, day)` in `EXPECTED_SAMPLE_OUTPUT` in `tests/test_cli.py` (the suite fails without it), the tables in `docs/reference/day-modules.md`, and the day count in `README.md`.
 - Set `YEAR` and `DAY` to match the folder, also when copying an existing day: `run()` finds the input from them, not from the path. `tests/test_cli.py` checks them.
 - `run(variant: str | None = None)` is the only function that prints, exactly `Part 1: <answer>` and `Part 2: <answer>`. Put tuning knobs in keyword defaults on `part1`/`part2` (day 8's `pairs_to_connect=1000`); scripts take no command-line flags.
 - Model parsed records as `@dataclass(frozen=True)`, prefix helpers with `_`, and reject malformed input with a descriptive `ValueError`, the only exception type day code raises.
 - Keep the `sys.modules` registration in `tests/_helpers.py`'s `load_module`: frozen dataclasses with postponed annotations need their module registered.
 - Docstrings are optional; when a function has one, follow it with one blank line.
 - Pin before you optimise: a `test(dayNN)` commit adds a naive reference implementation to the test file and compares against it on inputs from `random.Random(20250928)`, then a separate `perf(dayNN)` commit changes the solution (`cc760bb`, then `123d67a`).
-- Report unused public code (day 8's `manhattan`, `make_solver` and `Expr` in `utils/z3_helpers.py`, the `available_ids` parameter of day 5's `part2`) instead of deleting it; remove only what your own change left unused.
+- Report unused public code (day 8's `manhattan`, `make_solver` and `Expr` in `src/utils/z3_helpers.py`, the `available_ids` parameter of day 5's `part2`) instead of deleting it; remove only what your own change left unused.
 
 Commits and pull requests:
 
@@ -65,7 +65,7 @@ Agent skills:
 
 - Before adding a day or the first day of a new year, read `docs/guides/adding-a-day.md`: skeletons for `main.py` and its test that already pass ruff and ty, including the `load_day` call and `Protocol` the test needs.
 - Before changing a day's signature or printed output, read `docs/reference/day-modules.md`, and update it in the same change.
-- Before changing `utils/`, read `docs/reference/api.md`.
+- Before changing `src/utils/`, read `docs/reference/api.md`.
 - Before changing structure, imports, test layout or CI, read `docs/architecture/overview.md`; each design decision names the commit holding its full rationale (`git show <hash>`).
 - When changing `pyproject.toml` (dependencies included), `.gitignore`, `.editorconfig`, CI or Dependabot, update `docs/reference/configuration.md`. It records no version numbers: `pyproject.toml` and `uv.lock` are the sources.
 - To call `part1`/`part2` with other arguments (day folders are not importable packages) or to debug an input-path error, read `docs/guides/running-a-day.md`.

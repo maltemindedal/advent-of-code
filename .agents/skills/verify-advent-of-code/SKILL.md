@@ -1,11 +1,11 @@
 ---
 name: verify-advent-of-code
-description: Verify the Advent of Code solutions by running CI's gate and every `<year>/<DD>/main.py` in its own process on its committed sample, compared byte for byte with the answers pinned in tests/test_cli.py. Use after changing a day, utils/, tests, the lockfile or tooling config.
+description: Verify the Advent of Code solutions by running CI's gate and every `src/<year>/<DD>/main.py` in its own process on its committed sample, compared byte for byte with the answers pinned in tests/test_cli.py. Use after changing a day, src/utils/, tests, the lockfile or tooling config.
 ---
 
 # verify-advent-of-code
 
-The surface is one standalone script per day, `<year>/<DD>/main.py`, whose
+The surface is one standalone script per day, `src/<year>/<DD>/main.py`, whose
 `run(variant)` reads `inputs/<year>/<DD>[.<variant>].txt` and prints exactly
 `Part 1: <answer>` and `Part 2: <answer>`. There is no app to keep alive:
 launch means `uv sync --locked --all-groups`, and each drive is one Python
@@ -35,7 +35,7 @@ interpreter. `all` stops if it fails.
 .agents/skills/verify-advent-of-code/scripts/verify.sh all    # doctor, test, days, real, cleanup
 ```
 
-`days` runs `runpy.run_path('<year>/<DD>/main.py')['run']('sample')` in a new
+`days` runs `runpy.run_path('src/<year>/<DD>/main.py')['run']('sample')` in a new
 process per day and compares its stdout with that day's entry in
 `EXPECTED_SAMPLE_OUTPUT`. A day without an entry fails as `<unpinned>`.
 

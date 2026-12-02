@@ -27,7 +27,7 @@ inputs/<year>/<DD>.<variant>.txt   variant, for example inputs/2025/01.sample.tx
 
 Git tracks only files ending in `.sample.txt`. Real inputs and every other variant stay on your machine (see [Configuration: `.gitignore`](configuration.md#gitignore)).
 
-The path is resolved from the location of `utils/io.py`, not from the current working directory.
+The path is resolved from the location of `src/utils/io.py`, not from the current working directory.
 
 ## `utils.io`
 

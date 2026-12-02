@@ -7,10 +7,10 @@ The structure the module must follow is specified in [Day modules: module layout
 ## 1. Create the module
 
 ```bash
-mkdir -p 2026/01
+mkdir -p src/2026/01
 ```
 
-Create `2026/01/main.py` with this skeleton. It already satisfies ruff and ty, so you can start with a green check run:
+Create `src/2026/01/main.py` with this skeleton. It already satisfies ruff and ty, so you can start with a green check run:
 
 ```python
 from __future__ import annotations
@@ -95,7 +95,7 @@ def test_sample_parts() -> None:
 
 Two details matter:
 
-- `load_day(2026, 1)` loads `2026/01/main.py` and registers it in `sys.modules` as `aoc2026_day01`, so two years' modules never replace each other. It loads each day once per test session, so every test file that asks for the same day gets the same module.
+- `load_day(2026, 1)` loads `src/2026/01/main.py` and registers it in `sys.modules` as `aoc2026_day01`, so two years' modules never replace each other. It loads each day once per test session, so every test file that asks for the same day gets the same module.
 - The `Protocol` gives ty the module's types. Declare every function the tests call.
 
 Then replace the `0`s with the example answers from the puzzle description and run the test. It fails until the solution is right:
@@ -116,12 +116,12 @@ EXPECTED_SAMPLE_OUTPUT = {
 }
 ```
 
-The entry is required: `test_every_day_has_pinned_output` finds every `<year>/<DD>/main.py` in the repository and fails until each one has an entry.
+The entry is required: `test_every_day_has_pinned_output` finds every `src/<year>/<DD>/main.py` in the repository and fails until each one has an entry.
 
 ## 5. Implement and check
 
 Implement `parse_input`, `part1` and `part2` until the tests pass, run the day on your input, and then run the full set of checks in [Contributing: checks](../../CONTRIBUTING.md#checks):
 
 ```bash
-uv run python 2026/01/main.py
+uv run python src/2026/01/main.py
 ```

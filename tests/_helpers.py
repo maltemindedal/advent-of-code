@@ -7,6 +7,7 @@ from pathlib import Path
 from types import ModuleType
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+SOURCE_ROOT = PROJECT_ROOT / "src"
 
 
 def load_module(module_name: str, module_path: Path) -> ModuleType:
@@ -24,16 +25,16 @@ def load_module(module_name: str, module_path: Path) -> ModuleType:
 
 @cache
 def load_day(year: int, day: int) -> ModuleType:
-    """Load ``<year>/<DD>/main.py`` once, registered as ``aoc<year>_day<DD>``."""
+    """Load ``src/<year>/<DD>/main.py`` once, registered as ``aoc<year>_day<DD>``."""
 
-    path = PROJECT_ROOT / str(year) / f"{day:02d}" / "main.py"
+    path = SOURCE_ROOT / str(year) / f"{day:02d}" / "main.py"
     return load_module(f"aoc{year}_day{day:02d}", path)
 
 
 def find_days() -> list[tuple[int, int]]:
-    """Return ``(year, day)`` for every ``<year>/<DD>/main.py`` in the repository, sorted."""
+    """Return ``(year, day)`` for every ``src/<year>/<DD>/main.py``, sorted."""
 
     return sorted(
         (int(path.parent.parent.name), int(path.parent.name))
-        for path in PROJECT_ROOT.glob("[0-9][0-9][0-9][0-9]/[0-9][0-9]/main.py")
+        for path in SOURCE_ROOT.glob("[0-9][0-9][0-9][0-9]/[0-9][0-9]/main.py")
     )

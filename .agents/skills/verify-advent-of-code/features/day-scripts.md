@@ -2,11 +2,11 @@
 
 ## Sub-features
 
-- `run("sample")` for every `<year>/<DD>/main.py`, printing `Part 1:` and `Part 2:` lines.
+- `run("sample")` for every `src/<year>/<DD>/main.py`, printing `Part 1:` and `Part 2:` lines.
 
 ## How to get to it (user POV)
 
-`uv run python -c "import runpy; runpy.run_path('2025/01/main.py')['run']('sample')"`
+`uv run python -c "import runpy; runpy.run_path('src/2025/01/main.py')['run']('sample')"`
 
 ## Driving it with verify.sh
 

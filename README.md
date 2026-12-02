@@ -20,7 +20,7 @@ uv run pytest    # run the test suite; every test passes on a fresh clone
 Run day 1 on its committed sample input:
 
 ```bash
-uv run python -c "import runpy; runpy.run_path('2025/01/main.py')['run']('sample')"
+uv run python -c "import runpy; runpy.run_path('src/2025/01/main.py')['run']('sample')"
 ```
 
 ```text
@@ -33,7 +33,7 @@ Part 2: 6
 Save your own puzzle input as `inputs/<year>/<DD>.txt`, for example `inputs/2025/01.txt`, and run the day as a script:
 
 ```bash
-uv run python 2025/01/main.py
+uv run python src/2025/01/main.py
 ```
 
 ```text
@@ -57,9 +57,11 @@ The full index is [docs/README.md](docs/README.md).
 ## Project structure
 
 ```text
-2025/            solutions, one folder per day: 2025/01/main.py to 2025/12/main.py
+src/             all code: one folder per year, one per day, plus the shared package
+  2025/          src/2025/01/main.py to src/2025/12/main.py
+  2026/          src/2026/01/main.py
+  utils/         shared package: input file I/O and typed z3 wrappers
 inputs/          puzzle inputs by year; only <DD>.sample.txt files are tracked
-utils/           shared package: input file I/O and typed z3 wrappers
 tests/           pytest suite: per-day tests in tests/<year>/, plus utils and output tests
 docs/            documentation
 .github/         CI workflow and Dependabot configuration

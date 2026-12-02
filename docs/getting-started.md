@@ -49,7 +49,7 @@ The run ends with a summary line that reports every test as passed, for example 
 Each day's solution lives in `2025/<DD>/main.py`. Its `run` function takes the name of an input variant. Run day 1 against its sample:
 
 ```bash
-uv run python -c "import runpy; runpy.run_path('2025/01/main.py')['run']('sample')"
+uv run python -c "import runpy; runpy.run_path('src/2025/01/main.py')['run']('sample')"
 ```
 
 ```text
@@ -68,7 +68,7 @@ Real puzzle inputs are not committed to the repository, so you add your own.
 3. Run the day as a script:
 
    ```bash
-   uv run python 2025/01/main.py
+   uv run python src/2025/01/main.py
    ```
 
    It prints the same two lines, `Part 1: <answer>` and `Part 2: <answer>`, with your answers.
