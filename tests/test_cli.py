@@ -10,7 +10,8 @@ from tests._helpers import find_days, load_day
 # the day-level tests bypass. In 2025, day 8 part 1 is 20 (not the puzzle's 40) because `run`
 # uses the default 1000 pairs; day 11 part 2 is 0 because the sample is the part 1 example and
 # has no `svr` node; day 12 prints `Solution:` instead of `Part 1:`/`Part 2:`. In 2026, day 4
-# part 2 is 29 (not the puzzle's 16) because the sample is the part 1 example joined into one line.
+# part 2 is 29 (not the puzzle's 16) because the sample is the part 1 example joined into one line,
+# and day 6 places the sample with the example's own anchors, so part 2 is light 7's coordinates.
 EXPECTED_SAMPLE_OUTPUT = {
     (2025, 1): "Part 1: 3\nPart 2: 6\n",
     (2025, 2): "Part 1: 1227775554\nPart 2: 4174379265\n",
@@ -29,6 +30,7 @@ EXPECTED_SAMPLE_OUTPUT = {
     (2026, 3): "Part 1: 5\nPart 2: 6\n",
     (2026, 4): "Part 1: 16\nPart 2: 29\n",
     (2026, 5): "Part 1: 4268\nPart 2: 35332647\n",
+    (2026, 6): "Part 1: 6\nPart 2: 12,22\n",
 }
 
 
