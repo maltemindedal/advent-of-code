@@ -69,6 +69,7 @@ What `run("sample")` prints for each day, as pinned in `tests/test_cli.py`:
 | 2 | `str` (the program; raises `ValueError` on a colour outside `roygbv` or an empty input) | `(program)`: total distance from a red waypoint to the next waypoint of each colour in turn | `(program)`: total distance when each move greedily uses the remaining colour that travels furthest |
 | 3 | `list[frozenset[int]]` (the tree columns in each row; raises `ValueError` on a cell other than `#` or `.`, ragged rows or an empty input) | `(trees)`: number of grid-aligned squares with a tree at all four corners | `(trees)`: number of squares at any rotation with a tree at all four corners |
 | 4 | `list[str]` (the barcodes; raises `ValueError` on a character outside `roygbv?` or an empty input) | `(barcodes)`: sum of the fewest instructions that reprint each barcode | `(barcodes)`: fewest instructions that reprint all the lines joined as one barcode |
+| 5 | `list[Button]` (the buttons in input order; raises `ValueError` on an unknown button, `[/0]`, text outside `[...]` or an empty input) | `(buttons, presses=3)`: sum of the distinct values reachable from 0 in at most `presses` presses | `(buttons, max_value=9999)`: sum of the distinct values reachable in any number of presses, where a press past `max_value` does nothing |
 
 `parse_input` accepts `list[str]`.
 
@@ -80,10 +81,13 @@ What `run("sample")` prints for each day, as pinned in `tests/test_cli.py`:
 | 2 | `Part 1: 16` / `Part 2: 25` | |
 | 3 | `Part 1: 5` / `Part 2: 6` | |
 | 4 | `Part 1: 16` / `Part 2: 29` | The sample is the part 1 example, so part 2 joins its six barcodes; the puzzle's part 2 example (16) is pinned in `tests/2026/test_04.py`. |
+| 5 | `Part 1: 4268` / `Part 2: 35332647` | |
 
 ## Other public functions
 
 Functions without a leading `_` beyond the entry points above. The tests call several of them directly.
+
+2025:
 
 | Day | Function | Description |
 | --- | --- | --- |
@@ -96,3 +100,10 @@ Functions without a leading `_` beyond the entry points above. The tests call se
 | 8 | `last_connection_product(points, distance) -> int` | Return the X-coordinate product of the edge that finishes connectivity. |
 | 9 | `largest_rectangle_two_corners(points) -> int` | Largest area using any two red tiles as opposite corners. |
 | 12 | `can_fit_region(shapes, region) -> bool` | Return True if a region can fit all requested presents. |
+
+2026:
+
+| Day | Function | Description |
+| --- | --- | --- |
+| 5 | `reachable(buttons, presses=None, max_value=None) -> set[int]` | Values the screen can show starting from 0, within `presses` presses, skipping any press whose result exceeds `max_value`; raises `ValueError` when both are `None`. |
+| 5 | `Button.press(value) -> int` | The displayed value after pressing one button, with no display limit. |
