@@ -68,6 +68,7 @@ What `run("sample")` prints for each day, as pinned in `tests/test_cli.py`:
 | 1 | `list[int]` | `(ids, top=3)`: product of the `top` most common IDs; raises `ValueError` on a tie for place `top` | `(ids, top=3)`: product of the `top` least common IDs; raises `ValueError` on a tie for place `top` |
 | 2 | `str` (the program; raises `ValueError` on a colour outside `roygbv` or an empty input) | `(program)`: total distance from a red waypoint to the next waypoint of each colour in turn | `(program)`: total distance when each move greedily uses the remaining colour that travels furthest |
 | 3 | `list[frozenset[int]]` (the tree columns in each row; raises `ValueError` on a cell other than `#` or `.`, ragged rows or an empty input) | `(trees)`: number of grid-aligned squares with a tree at all four corners | `(trees)`: number of squares at any rotation with a tree at all four corners |
+| 4 | `list[str]` (the barcodes; raises `ValueError` on a character outside `roygbv?` or an empty input) | `(barcodes)`: sum of the fewest instructions that reprint each barcode | `(barcodes)`: fewest instructions that reprint all the lines joined as one barcode |
 
 `parse_input` accepts `list[str]`.
 
@@ -78,6 +79,7 @@ What `run("sample")` prints for each day, as pinned in `tests/test_cli.py`:
 | 1 | `Part 1: 186276` / `Part 2: 193050` | |
 | 2 | `Part 1: 16` / `Part 2: 25` | |
 | 3 | `Part 1: 5` / `Part 2: 6` | |
+| 4 | `Part 1: 16` / `Part 2: 29` | The sample is the part 1 example, so part 2 joins its six barcodes; the puzzle's part 2 example (16) is pinned in `tests/2026/test_04.py`. |
 
 ## Other public functions
 
