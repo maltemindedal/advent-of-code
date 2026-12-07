@@ -2,7 +2,7 @@
 
 Malte Mindedal's Python solutions to [Advent of Code](https://adventofcode.com/) puzzles, kept in one project across years.
 
-Each puzzle day is a standalone script that parses its input, solves both parts and prints the answers. A small shared `utils` package locates and reads input files, and every day has tests that run on the sample input committed with it. The project is managed with [uv](https://docs.astral.sh/uv/), and CI tests it on Python 3.11 to 3.14 under strict ruff and ty checks. It currently contains 2025 days 1 to 12 and 2026 days 1 to 6.
+Each puzzle day is a standalone script that parses its input, solves both parts and prints the answers. A small shared `utils` package locates and reads input files, and every day has tests that run on the sample input committed with it. The project is managed with [uv](https://docs.astral.sh/uv/), and CI tests it on Python 3.11 to 3.14 under strict ruff and ty checks. It currently contains 2025 days 1 to 12 and 2026 days 1 to 7.
 
 ## Quick start
 
