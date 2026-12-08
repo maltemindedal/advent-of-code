@@ -6,7 +6,7 @@ Malte Mindedal's Advent of Code solutions in one uv project: each day is a stand
 
 Run everything from the repo root through `uv`: day scripts import `utils` via the project's editable install, so a bare `python src/2025/01/main.py` fails with `ModuleNotFoundError`.
 
-Pre-PR gate, exactly what CI runs (`.github/workflows/ci.yml` runs it on Python 3.11 to 3.14; locally it covers only the `.venv` interpreter):
+Pre-PR gate, exactly what CI runs (`.github/workflows/ci.yml` runs it on Python 3.11 to 3.15; locally it covers only the `.venv` interpreter):
 
 ```bash
 uv sync --locked --all-groups
