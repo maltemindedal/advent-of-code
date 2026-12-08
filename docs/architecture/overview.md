@@ -15,7 +15,7 @@ The repository holds one person's Advent of Code solutions across years, in one 
 | `utils.z3_helpers` | `src/utils/z3_helpers.py` | Typed wrappers around the z3 solver, used by 2025 day 10. |
 | Inputs | `inputs/<year>/` | Puzzle inputs. Only `*.sample.txt` files are committed. |
 | Tests | `tests/` | Per-day tests, `utils` tests and a test of every day's printed output. |
-| CI | `.github/workflows/ci.yml` | Tests on Python 3.11 to 3.14; lint, format and type checks. |
+| CI | `.github/workflows/ci.yml` | Tests on Python 3.11 to 3.15; lint, format and type checks. |
 | Dependabot | `.github/dependabot.yml` | Weekly update pull requests for `uv.lock` and the CI actions. |
 | Agent guidance | `AGENTS.md`, `.agents/skills/`, `.claude/skills/` | Instructions for AI coding agents and the `verify-advent-of-code` skill, which runs the gate and every day on its sample. The skill lives in `.agents/skills/`; `.claude/skills/` holds a symlink to it, because Claude Code loads skills only from there. Not used by the code. |
 

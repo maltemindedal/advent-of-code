@@ -6,7 +6,7 @@
 
 ## How to get to it (user POV)
 
-The gate in `AGENTS.md`. CI runs it on Python 3.11 to 3.14.
+The gate in `AGENTS.md`. CI runs it on Python 3.11 to 3.15.
 
 ## Driving it with verify.sh
 

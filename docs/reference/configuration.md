@@ -98,7 +98,7 @@ ruff 0.16 includes Markdown files when formatting and reformats their fenced `py
 | Token permissions | `contents: read`. Checkout runs with `persist-credentials: false`. |
 | Concurrency | Group `ci-<head ref or run id>`. A new push to a pull request cancels its previous run; pushes to `main` are never cancelled. |
 | Runner | `ubuntu-24.04`, 15-minute timeout per job. |
-| Matrix | Python `3.11`, `3.12`, `3.13`, `3.14`, with `fail-fast: false`. |
+| Matrix | Python `3.11`, `3.12`, `3.13`, `3.14`, `3.15`, with `fail-fast: false`. |
 | Environment | `UV_PYTHON` is set to the matrix Python, so uv uses the interpreter that `actions/setup-python` installed. |
 | Actions | `actions/checkout` v7.0.1, `actions/setup-python` v7.1.0, `astral-sh/setup-uv` v10.4.0 (uv cache enabled and pruned), each pinned by commit SHA. |
 | Steps | Install, test, lint, format check, type check: the CI column of the [command reference](cli.md#summary). |
