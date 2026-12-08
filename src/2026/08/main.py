@@ -65,7 +65,7 @@ def letter_at(seed: str, index: int) -> str:
     return seed[index]
 
 
-def _password(parameters: Parameters, shift: int) -> str:
+def _word(parameters: Parameters, shift: int) -> str:
     first = parameters.start + shift - 1
     return "".join(
         letter_at(parameters.seed, index) for index in range(first, first + parameters.length)
@@ -75,13 +75,13 @@ def _password(parameters: Parameters, shift: int) -> str:
 def part1(parameters: Parameters) -> str:
     """Return the password: `length` letters of the extended string from letter `start`."""
 
-    return _password(parameters, 0)
+    return _word(parameters, 0)
 
 
 def part2(parameters: Parameters, shift: int = 100_000_000_000_000) -> str:
     """Return the password under the new protocol, which starts `shift` letters later."""
 
-    return _password(parameters, shift)
+    return _word(parameters, shift)
 
 
 def run(variant: str | None = None) -> None:
