@@ -74,6 +74,7 @@ What `run("sample")` prints for each day, as pinned in `tests/test_cli.py`:
 | 7 | `list[Instruction]` (the location instructions in input order; raises `ValueError` on a line not shaped `<name> is at <x>,<y>`, `<name> is <+dx>,<+dy> from <name>` or `<name> is between <name> and <name>`, a location described from itself or an empty input) | `(instructions, target="SHOVEL")`: `"x,y"` coordinates of `target`; raises `ValueError` when the instructions do not pin it down or put it between whole coordinates | `(instructions, target="X")`: the same for the giant X, which no chain of instructions reaches from a given location |
 | 8 | `Parameters` (seed, 1-based password start and length; raises `ValueError` on a line not shaped `Seed: <letters>`, `Password start: <n>` or `Password length: <n>`, a repeated or missing field, or a start or length below 1) | `(parameters)`: the `length` letters of the extended string from letter `start` | `(parameters, shift=100_000_000_000_000)`: the same with the start moved `shift` letters later |
 | 9 | `list[str]` (the rows of the board; raises `ValueError` on a tile outside `#.|-F7LJ`, ragged rows or an empty input) | `(board)`: microseconds to print every trace that is given or deduced by `repair` | `(board)`: microseconds to print the board once `close_loop` has repaired every trace into one loop |
+| 10 | `list[Region]` (the regions between blank lines, each with its rows, robots and shelters; raises `ValueError` on a tile outside `#.@S`, a region with fewer shelters than robots or an empty input) | `(regions)`: product over regions of `fewest_instructions` | `(regions)`: product over regions of `fewest_broadcasts` |
 
 `parse_input` accepts `list[str]`.
 
@@ -90,6 +91,7 @@ What `run("sample")` prints for each day, as pinned in `tests/test_cli.py`:
 | 7 | `Part 1: 10185,13797` / `Part 2: 10185,13797` | The example names no X, so `run("sample")` asks part 2 for the SHOVEL. `tests/2026/test_07.py` pins part 2 on an instruction set built like the real one. |
 | 8 | `Part 1: dceacbed` / `Part 2: edebcaac` | |
 | 9 | `Part 1: 290521` / `Part 2: 662985` | The puzzle's other examples (50104, and 1853455 / 2663193 for the larger board) are pinned in `tests/2026/test_09.py`. |
+| 10 | `Part 1: 48384` / `Part 2: 11424` | |
 
 ## Other public functions
 
@@ -123,3 +125,5 @@ Functions without a leading `_` beyond the entry points above. The tests call se
 | 9 | `repair(board) -> list[str]` | The board with each damaged trace whose shape its neighbours force filled in, found by repeatedly dropping shapes no neighbour can connect to (arc consistency); raises `ValueError` when a tile has no shape left. |
 | 9 | `close_loop(board) -> list[str]` | The board with every tile a trace and all traces forming one loop, found by propagating each connection (two per trace, none that closes a loop early) and branching on an undecided connection when propagation stalls; raises `ValueError` when no loop or more than one fits. |
 | 9 | `print_time(board) -> int` | Microseconds to print the traces already on `board`: base time times `1 + row + 1000 * column`. |
+| 10 | `fewest_instructions(region) -> int` | Fewest single-robot steps that put every robot on its own shelter: the cheapest assignment of robots to shelters by maze distance (Hungarian algorithm), which robots in each other's way never make longer, since they can swap goals; raises `ValueError` when no assignment reaches. |
+| 10 | `fewest_broadcasts(region) -> int` | Fewest instructions sent to every robot at once that shelter all robots together, by A* over the robots' joint position with the largest exact answer for any three robots as its estimate; raises `ValueError` when two robots share a compartment or no sequence works. |
