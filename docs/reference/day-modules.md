@@ -73,6 +73,7 @@ What `run("sample")` prints for each day, as pinned in `tests/test_cli.py`:
 | 6 | `dict[int, set[int]]` (each light's neighbours, both directions; raises `ValueError` on a line not shaped `<id>-<id>,...`, a light wired to itself or an empty input) | `(neighbours)`: ID of the light in the middle of the grid; raises `ValueError` when the grid has an even side | `(neighbours, anchors=ANCHORS, target=TARGET)`: `"x,y"` coordinates of light `target` once the grid is flipped and rotated onto `anchors` (lights 1, 2 and 3 at 47,30, 29,59 and 56,35; target 2026) |
 | 7 | `list[Instruction]` (the location instructions in input order; raises `ValueError` on a line not shaped `<name> is at <x>,<y>`, `<name> is <+dx>,<+dy> from <name>` or `<name> is between <name> and <name>`, a location described from itself or an empty input) | `(instructions, target="SHOVEL")`: `"x,y"` coordinates of `target`; raises `ValueError` when the instructions do not pin it down or put it between whole coordinates | `(instructions, target="X")`: the same for the giant X, which no chain of instructions reaches from a given location |
 | 8 | `Parameters` (seed, 1-based password start and length; raises `ValueError` on a line not shaped `Seed: <letters>`, `Password start: <n>` or `Password length: <n>`, a repeated or missing field, or a start or length below 1) | `(parameters)`: the `length` letters of the extended string from letter `start` | `(parameters, shift=100_000_000_000_000)`: the same with the start moved `shift` letters later |
+| 9 | `list[str]` (the rows of the board; raises `ValueError` on a tile outside `#.|-F7LJ`, ragged rows or an empty input) | `(board)`: microseconds to print every trace that is given or deduced by `repair` | `(board)`: microseconds to print the board once `close_loop` has repaired every trace into one loop |
 
 `parse_input` accepts `list[str]`.
 
@@ -88,6 +89,7 @@ What `run("sample")` prints for each day, as pinned in `tests/test_cli.py`:
 | 6 | `Part 1: 6` / `Part 2: 12,22` | The puzzle's real anchors do not fit the 3x3 example, so `run("sample")` passes the example's own, `SAMPLE_ANCHORS` and `SAMPLE_TARGET` (light 7). Days 6 and 7 are the only ones whose `run` branches on the variant. |
 | 7 | `Part 1: 10185,13797` / `Part 2: 10185,13797` | The example names no X, so `run("sample")` asks part 2 for the SHOVEL. `tests/2026/test_07.py` pins part 2 on an instruction set built like the real one. |
 | 8 | `Part 1: dceacbed` / `Part 2: edebcaac` | |
+| 9 | `Part 1: 290521` / `Part 2: 662985` | The puzzle's other examples (50104, and 1853455 / 2663193 for the larger board) are pinned in `tests/2026/test_09.py`. |
 
 ## Other public functions
 
@@ -118,3 +120,6 @@ Functions without a leading `_` beyond the entry points above. The tests call se
 | 7 | `solve(instructions) -> dict[str, tuple[Fraction, Fraction]]` | Every location the instructions pin down, exactly, by Gauss-Jordan elimination of one linear equation per instruction (shared by both axes); raises `ValueError` when instructions contradict each other. A location described the same way as a known one, from an unknown, is found even though no chain of instructions reaches it. |
 | 7 | `Instruction.equation() -> (coefficients, (x, y))` | The instruction as a linear equation over location names. |
 | 8 | `letter_at(seed, index) -> str` | The letter at 0-based `index` of the extended string, found by following each copied letter back to the seed without building the string; raises `ValueError` when a step needed to reach `index` would copy letters that do not exist yet (a one-letter seed at step 2). |
+| 9 | `repair(board) -> list[str]` | The board with each damaged trace whose shape its neighbours force filled in, found by repeatedly dropping shapes no neighbour can connect to (arc consistency); raises `ValueError` when a tile has no shape left. |
+| 9 | `close_loop(board) -> list[str]` | The board with every tile a trace and all traces forming one loop, found by propagating each connection (two per trace, none that closes a loop early) and branching on an undecided connection when propagation stalls; raises `ValueError` when no loop or more than one fits. |
+| 9 | `print_time(board) -> int` | Microseconds to print the traces already on `board`: base time times `1 + row + 1000 * column`. |

@@ -34,6 +34,7 @@ EXPECTED_SAMPLE_OUTPUT = {
     (2026, 6): "Part 1: 6\nPart 2: 12,22\n",
     (2026, 7): "Part 1: 10185,13797\nPart 2: 10185,13797\n",
     (2026, 8): "Part 1: dceacbed\nPart 2: edebcaac\n",
+    (2026, 9): "Part 1: 290521\nPart 2: 662985\n",
 }
 
 
