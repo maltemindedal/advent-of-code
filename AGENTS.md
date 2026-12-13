@@ -6,6 +6,12 @@ Malte Mindedal's Advent of Code solutions in one uv project: each day is a stand
 
 Run everything from the repo root through `uv`: day scripts import `utils` via the project's editable install, so a bare `python src/2025/01/main.py` fails with `ModuleNotFoundError`.
 
+During edits, reuse this worktree's `.venv`. Run `uv sync --locked --all-groups` once if the environment is missing or stale, or after changing `pyproject.toml`, `uv.lock` or the Python interpreter. Between edits, run only the affected tests with `uv run --no-sync pytest` and a test path or node ID.
+
+- One test: `uv run --no-sync pytest tests/2025/test_01.py::test_sample_parts`
+- One day's printed output: `uv run --no-sync pytest 'tests/test_cli.py::test_run_prints_sample_answers[2025-7]'` (the id is the year and the unpadded day).
+- A day on its committed sample: `uv run --no-sync python -c "import runpy; runpy.run_path('src/2025/01/main.py')['run']('sample')"`
+
 Pre-PR gate, exactly what CI runs (`.github/workflows/ci.yml` runs it on Python 3.11 to 3.15; locally it covers only the `.venv` interpreter):
 
 ```bash
@@ -17,9 +23,6 @@ uv run --no-sync ty check
 ```
 
 - End to end with kept evidence: `.agents/skills/verify-advent-of-code/scripts/verify.sh all` (the gate, then every day on its sample compared with the pinned output; see its `SKILL.md`). Without real puzzle inputs it ends in `RESULT: PASS with SKIP (all)`; that skip is expected.
-- One test: `uv run --no-sync pytest tests/2025/test_01.py::test_sample_parts`
-- One day's printed output: `uv run --no-sync pytest 'tests/test_cli.py::test_run_prints_sample_answers[2025-7]'` (the id is the year and the unpadded day).
-- A day on its committed sample: `uv run python -c "import runpy; runpy.run_path('src/2025/01/main.py')['run']('sample')"`
 
 ## Conventions
 
