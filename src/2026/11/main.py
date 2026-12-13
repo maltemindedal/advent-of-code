@@ -1,0 +1,98 @@
+from __future__ import annotations
+
+import re
+from collections import Counter
+from dataclasses import dataclass
+from itertools import pairwise
+from typing import Literal
+
+from utils.io import read_input_lines
+
+YEAR = 2026
+DAY = 11
+
+_INSTRUCTION = re.compile(r"acc = (?:acc \+ (-?\d+)|(-?\d+) - acc)(?: if acc ([<>]) (-?\d+))?")
+
+
+@dataclass(frozen=True)
+class Instruction:
+    operation: Literal["add", "subtract"]
+    operand: int
+    condition: tuple[str, int] | None
+
+    def apply(self, acc: int) -> int:
+        if self.condition is not None:
+            comparison, threshold = self.condition
+            if comparison == "<" and acc >= threshold:
+                return acc
+            if comparison == ">" and acc <= threshold:
+                return acc
+        if self.operation == "add":
+            return acc + self.operand
+        return self.operand - acc
+
+
+def _parse_line(line: str) -> Instruction:
+    match = _INSTRUCTION.fullmatch(line)
+    if not match:
+        raise ValueError(f"Invalid accumulator instruction: {line!r}")
+    add, subtract, comparison, threshold = match.groups()
+    condition = (comparison, int(threshold)) if comparison else None
+    if add is not None:
+        return Instruction("add", int(add), condition)
+    return Instruction("subtract", int(subtract), condition)
+
+
+def parse_input(lines: list[str]) -> list[Instruction]:
+    instructions = [_parse_line(line.strip()) for line in lines if line.strip()]
+    if not instructions:
+        raise ValueError("Expected instructions, got an empty input")
+    return instructions
+
+
+def part1(instructions: list[Instruction], item: int = 2026) -> int:
+    """Run the program with the given initial accumulator."""
+
+    acc = item
+    for instruction in instructions:
+        acc = instruction.apply(acc)
+    return acc
+
+
+def part2(instructions: list[Instruction], target: int = 2026) -> int:
+    """Count the starting locations whose final accumulator equals target."""
+
+    # Working backwards, each step can increase |acc| by at most |operand|.
+    bound = abs(target) + sum(abs(step.operand) for step in instructions)
+    # The running sum of changes counts how many locations reach each value.
+    # Initially every integer in [-bound, bound] has one location.
+    changes = Counter({-bound: 1, bound + 1: -1})
+    for step in instructions:
+        if step.condition is not None:
+            comparison, threshold = step.condition
+            cut = threshold if comparison == "<" else threshold + 1
+            changes.setdefault(cut, 0)
+
+        updated: Counter[int] = Counter()
+        count = 0
+        for start, stop in pairwise(sorted(changes)):
+            count += changes[start]
+            if not count:
+                continue
+            # The condition is constant on [start, stop). Subtraction reverses
+            # the endpoints, and overlapping output ranges add their counts.
+            low, high = sorted((step.apply(start), step.apply(stop - 1)))
+            updated[low] += count
+            updated[high + 1] -= count
+        changes = updated
+    return sum(delta for value, delta in changes.items() if value <= target)
+
+
+def run(variant: str | None = None) -> None:
+    instructions = parse_input(read_input_lines(YEAR, DAY, variant))
+    print(f"Part 1: {part1(instructions)}")
+    print(f"Part 2: {part2(instructions)}")
+
+
+if __name__ == "__main__":
+    run()

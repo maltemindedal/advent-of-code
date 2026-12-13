@@ -75,6 +75,7 @@ What `run("sample")` prints for each day, as pinned in `tests/test_cli.py`:
 | 8 | `Parameters` (seed, 1-based password start and length; raises `ValueError` on a line not shaped `Seed: <letters>`, `Password start: <n>` or `Password length: <n>`, a repeated or missing field, or a start or length below 1) | `(parameters)`: the `length` letters of the extended string from letter `start` | `(parameters, shift=100_000_000_000_000)`: the same with the start moved `shift` letters later |
 | 9 | `list[str]` (the rows of the board; raises `ValueError` on a tile outside `#.|-F7LJ`, ragged rows or an empty input) | `(board)`: microseconds to print every trace that is given or deduced by `repair` | `(board)`: microseconds to print the board once `close_loop` has repaired every trace into one loop |
 | 10 | `list[Region]` (the regions between blank lines, each with its rows, robots and shelters; raises `ValueError` on a tile outside `#.@S`, a region with fewer shelters than robots or an empty input) | `(regions)`: product over regions of `fewest_instructions` | `(regions)`: product over regions of `fewest_broadcasts` |
+| 11 | `list[Instruction]` (in program order, raises `ValueError` for an invalid instruction or an empty program) | `(instructions, item=2026)` returns the final accumulator starting from `item` | `(instructions, target=2026)` counts all integer location IDs that produce `target` by tracking how many IDs reach each range of accumulator values |
 
 `parse_input` accepts `list[str]`.
 
@@ -92,6 +93,7 @@ What `run("sample")` prints for each day, as pinned in `tests/test_cli.py`:
 | 8 | `Part 1: dceacbed` / `Part 2: edebcaac` | |
 | 9 | `Part 1: 290521` / `Part 2: 662985` | The puzzle's other examples (50104, and 1853455 / 2663193 for the larger board) are pinned in `tests/2026/test_09.py`. |
 | 10 | `Part 1: 48384` / `Part 2: 11424` | |
+| 11 | `Part 1: 3545` / `Part 2: 40` | |
 
 ## Other public functions
 
@@ -127,3 +129,4 @@ Functions without a leading `_` beyond the entry points above. The tests call se
 | 9 | `print_time(board) -> int` | Microseconds to print the traces already on `board`: base time times `1 + row + 1000 * column`. |
 | 10 | `fewest_instructions(region) -> int` | Fewest single-robot steps that put every robot on its own shelter: the cheapest assignment of robots to shelters by maze distance (Hungarian algorithm), which robots in each other's way never make longer, since they can swap goals; raises `ValueError` when no assignment reaches. |
 | 10 | `fewest_broadcasts(region) -> int` | Fewest instructions sent to every robot at once that shelter all robots together, by A* over the robots' joint position with the largest exact answer for any three robots as its estimate; raises `ValueError` when two robots share a compartment or no sequence works. |
+| 11 | `Instruction.apply(acc) -> int` | The accumulator after one instruction, unchanged if its condition fails. |
