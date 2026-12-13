@@ -15,7 +15,7 @@ The solutions read no environment variables and no configuration files at runtim
 | `license` | `"MIT"` | SPDX license expression, written to the install metadata as `License-Expression`. |
 | `license-files` | `["LICENSE"]` | Bundles `LICENSE` into the built wheel. |
 | `requires-python` | `">=3.11"` | Lowest supported Python. ty assumes this floor when type-checking. |
-| `dependencies` | `["z3-solver>=4.12.4"]` | The only runtime dependency, used by `utils.z3_helpers` (2025 day 10). |
+| `dependencies` | `z3-solver` with a tested lower bound | The only runtime dependency, used by `utils.z3_helpers` (2025 day 10). |
 
 ### `[build-system]` and `[tool.hatch.build.targets.wheel]`
 
@@ -112,6 +112,6 @@ The uv version CI uses is not pinned. With no `version` input and no `required-v
 | `uv` (updates `uv.lock`) | Weekly | `increase-if-necessary` |
 | `github-actions` (updates the pinned SHAs and their version comments) | Weekly | not set |
 
-`increase-if-necessary` leaves a `pyproject.toml` requirement unchanged when it already allows the new release, and only updates `uv.lock`. Without it, Dependabot raised `z3-solver>=4.12.4` to the locked version on each bump (`0d3ddba`, `942388f`), and it raises the dev-tool floors the same way. Dependabot's `uv` updater is the Python `RequirementsUpdater`, which returns a `pyproject.toml` requirement unchanged under this strategy when the new version already satisfies it (`uv/lib/dependabot/uv/update_checker/requirements_updater.rb` and `python/lib/dependabot/python/update_checker/requirements_updater.rb` in `dependabot/dependabot-core` at `main`, checked 2026-11-12). That code still bumps requirements it classes as `dev-dependencies`, so the dev-tool floors may keep rising. `tests/test_project_policy.py` fails if the `z3-solver` floor rises anyway.
+`increase-if-necessary` leaves a `pyproject.toml` requirement unchanged when it already allows the new release, and only updates `uv.lock`. Without it, Dependabot raised the `z3-solver` minimum to the locked version on each bump (`0d3ddba`, `942388f`), and it raises the dev-tool floors the same way. Dependabot's `uv` updater is the Python `RequirementsUpdater`, which returns a `pyproject.toml` requirement unchanged under this strategy when the new version already satisfies it (`uv/lib/dependabot/uv/update_checker/requirements_updater.rb` and `python/lib/dependabot/python/update_checker/requirements_updater.rb` in `dependabot/dependabot-core` at `main`, checked 2026-11-12). That code still bumps requirements it classes as `dev-dependencies`, so the dev-tool floors may keep rising. `tests/test_project_policy.py` fails if the `z3-solver` floor rises anyway.
 
 Neither entry sets `cooldown`, so Dependabot applies its own default cooldown to version updates. That default is GitHub's to change; it is currently 3 days after a release before it is proposed (per the [Dependabot options reference](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference), checked 2026-10-06). Security updates are never delayed.
