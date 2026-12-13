@@ -76,6 +76,7 @@ What `run("sample")` prints for each day, as pinned in `tests/test_cli.py`:
 | 9 | `list[str]` (the rows of the board; raises `ValueError` on a tile outside `#.|-F7LJ`, ragged rows or an empty input) | `(board)`: microseconds to print every trace that is given or deduced by `repair` | `(board)`: microseconds to print the board once `close_loop` has repaired every trace into one loop |
 | 10 | `list[Region]` (the regions between blank lines, each with its rows, robots and shelters; raises `ValueError` on a tile outside `#.@S`, a region with fewer shelters than robots or an empty input) | `(regions)`: product over regions of `fewest_instructions` | `(regions)`: product over regions of `fewest_broadcasts` |
 | 11 | `list[Instruction]` (in program order, raises `ValueError` for an invalid instruction or an empty program) | `(instructions, item=2026)` returns the final accumulator starting from `item` | `(instructions, target=2026)` counts all integer location IDs that produce `target` by tracking how many IDs reach each range of accumulator values |
+| 12 | `dict[str, Room]` keyed by case-sensitive room name | `(rooms, expansions=8)` finds the shortest crossing by joining neighbouring rooms and keeping distances between their boundary openings at each level. The initial template of `T` is present even at zero expansions. Storing all connected pairs can be expensive for custom rooms with many connected openings. Raises `ValueError` if no path crosses. | `(rooms, expansions=8)` returns the same value as `part1` |
 
 `parse_input` accepts `list[str]`.
 
@@ -94,6 +95,7 @@ What `run("sample")` prints for each day, as pinned in `tests/test_cli.py`:
 | 9 | `Part 1: 290521` / `Part 2: 662985` | The puzzle's other examples (50104, and 1853455 / 2663193 for the larger board) are pinned in `tests/2026/test_09.py`. |
 | 10 | `Part 1: 48384` / `Part 2: 11424` | |
 | 11 | `Part 1: 3545` / `Part 2: 40` | |
+| 12 | `Solution: 19472200` | Single line, as for 2025 day 12. |
 
 ## Other public functions
 
