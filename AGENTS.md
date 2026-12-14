@@ -12,6 +12,8 @@ During edits, reuse this worktree's `.venv`. Run `uv sync --locked --all-groups`
 - One day's printed output: `uv run --no-sync pytest 'tests/test_cli.py::test_run_prints_sample_answers[2025-7]'` (the id is the year and the unpadded day).
 - A day on its committed sample: `uv run --no-sync python -c "import runpy; runpy.run_path('src/2025/01/main.py')['run']('sample')"`
 
+For a single focused run in a disposable worktree with a current `.venv`, you can [skip cache writes](docs/reference/cli.md#one-off-pytest-runs). Keep the usual caches for repeated edits.
+
 Pre-PR gate, exactly what CI runs (`.github/workflows/ci.yml` runs it on Python 3.11 to 3.15; locally it covers only the `.venv` interpreter):
 
 ```bash
