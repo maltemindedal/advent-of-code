@@ -2,11 +2,11 @@
 
 ## Sub-features
 
-- `run("sample")` for every `src/<year>/<DD>/main.py`, printing `Part 1:` and `Part 2:` lines.
+- `run("sample")` for every `src/<year>/<DD>/main.py`, with exact output including line endings.
 
 ## How to get to it (user POV)
 
-`uv run python -c "import runpy; runpy.run_path('src/2025/01/main.py')['run']('sample')"`
+`uv run --no-sync python -c "import runpy; runpy.run_path('src/2025/01/main.py')['run']('sample')"`
 
 ## Driving it with verify.sh
 
@@ -15,4 +15,5 @@
 
 ## Gotchas
 
-- Pinned quirks are deliberate: day 8 prints `Part 1: 20`, day 11 prints `Part 2: 0`, and day 12 prints one `Solution:` line.
+- In 2025, day 8 prints `Part 1: 20` and day 11 prints `Part 2: 0`. Both 2025 and 2026 day 12 print one `Solution:` line.
+- The 2026 day 7 sample locates SHOVEL twice. The [synthetic CLI test](quality-gate.md) exercises the default X target.

@@ -22,7 +22,7 @@ uv run --no-sync ruff format --check .
 uv run --no-sync ty check
 ```
 
-- End to end with kept evidence: `.agents/skills/verify-advent-of-code/scripts/verify.sh all` (the gate, then every day on its sample compared with the pinned output; see its `SKILL.md`). Without real puzzle inputs it ends in `RESULT: PASS with SKIP (all)`; that skip is expected.
+- Run `.agents/skills/verify-advent-of-code/scripts/verify.sh all` to keep evidence of the gate and every day's pinned sample output. It skips owner-only inputs without looking for them. Expect `RESULT: PASS with SKIP (all)` on success.
 
 ## Conventions
 
@@ -57,7 +57,7 @@ Agent skills:
 
 ## Gotchas
 
-- Commit only the puzzle's example input, saved as `inputs/<year>/<DD>.sample.txt`. `.gitignore` ignores every other file under `inputs/`, so the filename is the only protection; never `git add -f` there. Copy no puzzle text beyond the example: the samples are a deliberate exception, excluded from the MIT license.
+- Commit only the puzzle's example input, saved as `inputs/<year>/<DD>.sample.txt`. The policy test checks tracked filenames only. Never `git add -f` under `inputs/`. Copy no puzzle text beyond the example. Samples are a deliberate exception, excluded from the MIT license.
 - No real input, fetch tool or session cookie exists in the repo or CI. Verify on samples and tests, and leave real-input runs to the owner.
 - Plain `uv run` silently rewrites `uv.lock` after a `pyproject.toml` edit, so check `git status` for it before committing.
 - `ruff format --check .` also checks fenced `python` blocks in every Markdown file, this one and `docs/` included. Write code examples already formatted.

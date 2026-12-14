@@ -6,8 +6,8 @@ description: Verify the Advent of Code solutions by running CI's gate and every 
 # verify-advent-of-code
 
 The surface is one standalone script per day, `src/<year>/<DD>/main.py`, whose
-`run(variant)` reads `inputs/<year>/<DD>[.<variant>].txt` and prints exactly
-`Part 1: <answer>` and `Part 2: <answer>`. There is no app to keep alive:
+`run(variant)` reads `inputs/<year>/<DD>[.<variant>].txt` and prints the
+answers pinned in `tests/test_cli.py` for the sample. There is no app to keep alive:
 launch means `uv sync --locked --all-groups`, and each drive is one Python
 process per day, started from the repo root through uv (a bare `python` cannot
 import `utils`).
@@ -31,24 +31,28 @@ interpreter. `all` stops if it fails.
 ```bash
 .agents/skills/verify-advent-of-code/scripts/verify.sh test   # pytest, ruff check, ruff format --check, ty (CI order)
 .agents/skills/verify-advent-of-code/scripts/verify.sh days   # every day on its sample vs EXPECTED_SAMPLE_OUTPUT
-.agents/skills/verify-advent-of-code/scripts/verify.sh real   # every day that has a real input; SKIP when none
-.agents/skills/verify-advent-of-code/scripts/verify.sh all    # doctor, test, days, real, cleanup
+.agents/skills/verify-advent-of-code/scripts/verify.sh all    # doctor, test, days, cleanup
 ```
 
 `days` runs `runpy.run_path('src/<year>/<DD>/main.py')['run']('sample')` in a new
 process per day and compares its stdout with that day's entry in
 `EXPECTED_SAMPLE_OUTPUT`. A day without an entry fails as `<unpinned>`.
 
-`real` runs only days whose git-ignored `inputs/<year>/<DD>.txt` exists and
-checks they exit 0. The repo and CI never hold real inputs, so on a fresh
-checkout it reports SKIP and the run ends `RESULT: PASS with SKIP`. There are
-no known real answers to compare against, so leave answer checks to the owner.
+`test` includes a direct script run on synthetic data and a check of tracked
+input names. `all` always skips personal inputs without looking for them.
+Expect `real.skip` and `RESULT: PASS with SKIP (all)` on success.
+Leave the separate [real input smoke check](features/real-inputs.md) to the owner.
 
 ## Evidence
 
-Each step leaves `<name>.cmd`, `.stdout`, `.stderr` and `.exit` under
-`/tmp/advent-of-code-verify/<run-id>/` (override with `VERIFY_RUN` or
-`VERIFY_ARTIFACTS`). Each day also gets `day-<year>-<DD>.expected` next to its
+Each invocation creates a private directory with `mktemp -d` under `TMPDIR`
+(default `/tmp`). The verifier uses `umask 077` and stops if creation fails.
+For related steps you can set `VERIFY_ARTIFACTS` to a private path or
+`VERIFY_RUN` to reuse `/tmp/advent-of-code-verify/<run-id>/`. Existing
+permissions stay unchanged. Give concurrent runs separate directories.
+
+Each step leaves `<name>.cmd`, `.stdout`, `.stderr` and `.exit`.
+Each day also gets `day-<year>-<DD>.expected` next to its
 stdout, so `diff` shows any mismatch. Quote the `RESULT:` line, the pytest
 summary and `N of M days match`.
 
