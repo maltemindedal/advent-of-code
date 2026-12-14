@@ -40,18 +40,6 @@ uv run pytest tests/test_cli.py       # every day's printed sample output
 
 The suite does not need any real puzzle input; it reads only the committed `*.sample.txt` files.
 
-### One-off pytest runs
-
-In a disposable worktree already synced with `uv sync --locked --all-groups`, you can skip cache writes for a single test file or node ID.
-
-```bash
-uv run --no-sync python -B -P -m pytest -p no:cacheprovider -q tests/2025/test_01.py
-```
-
-[`-B`](https://docs.python.org/3/using/cmdline.html#cmdoption-B) skips bytecode writes. [`-P`](https://docs.python.org/3/using/cmdline.html#cmdoption-P) keeps `-m` from prepending the working directory to the import path. Disabling [pytest's cache plugin](https://docs.pytest.org/en/stable/how-to/cache.html) leaves `.pytest_cache` untouched and makes `--last-failed` unavailable (checked 2026-12-14).
-
-For repeated edits, keep both caches with `uv run --no-sync pytest tests/2025/test_01.py`. Run the usual full checks before opening a PR.
-
 ## `uv run ruff check .`
 
 Lints every Python file in the repository with the rule families listed under [`[tool.ruff]`](configuration.md#toolruff).
