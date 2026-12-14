@@ -2,12 +2,17 @@
 # Run the Advent of Code solutions the way the owner does, and keep the evidence.
 # Usage: verify.sh <doctor|test|days|real|cleanup|all>
 set -uo pipefail
+umask 077
 
-ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
-RUN_ID="${VERIFY_RUN:-$(date +%Y%m%d-%H%M%S)}"
-ART="${VERIFY_ARTIFACTS:-/tmp/advent-of-code-verify/$RUN_ID}"
-mkdir -p "$ART"
+ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)" || exit 1
 cd "$ROOT" || exit 1
+
+if [ -n "${VERIFY_ARTIFACTS:-}" ] || [ -n "${VERIFY_RUN:-}" ]; then
+  ART="${VERIFY_ARTIFACTS:-/tmp/advent-of-code-verify/$VERIFY_RUN}"
+  mkdir -p -- "$ART" || exit 1
+else
+  ART="$(mktemp -d "${TMPDIR:-/tmp}/advent-of-code-verify.XXXXXXXX")" || exit 1
+fi
 
 # run <name> <cmd...>: records command, stdout, stderr and exit code under $ART/<name>.*
 run() {
@@ -20,12 +25,7 @@ run() {
   return "$rc"
 }
 
-expect() {
-  local desc="$1" file="$2" pattern="$3"
-  if grep -E -- "$pattern" "$file" >/dev/null; then echo "  PASS $desc"; else echo "  FAIL $desc (no /$pattern/ in $file)"; FAILED=1; fi
-}
-
-# gate <name> <cmd...>: one pre-PR gate step that must exit 0
+# gate <name> <cmd...>: a command that must exit 0
 gate() {
   local name="$1"; shift
   if run "$name" "$@"; then echo "  PASS $name"; else echo "  FAIL $name (see $ART/$name.stdout/.stderr)"; FAILED=1; fi
@@ -81,19 +81,27 @@ days() {
   echo "  $((total - bad)) of $total days match"
 }
 
-# Real puzzle inputs are git-ignored and never in the repo or CI.
+skip_real() {
+  echo "  SKIP real: $1"
+  echo "$1" > "$ART/real.skip"
+  SKIPPED=1
+}
+
+# Owner-only smoke check. Never look for personal files in the default gate.
 real() {
-  local f y d inp n=0
+  local f y d inp n=0 missing=0
   for f in src/[0-9][0-9][0-9][0-9]/[0-9][0-9]/main.py; do
     y="${f#src/}"; y="${y%%/*}"; d="${f#src/*/}"; d="${d%%/*}"; inp="inputs/$y/$d.txt"
-    [ -f "$inp" ] || continue
+    if [ ! -f "$inp" ]; then
+      missing=$((missing + 1))
+      continue
+    fi
     n=$((n + 1))
-    run "real-$y-$d" uv run --no-sync python -c "import runpy; runpy.run_path('$f')['run']()"
-    expect "$y/$d runs on the real input" "$ART/real-$y-$d.exit" '^0$'
+    gate "real-$y-$d" uv run --no-sync python "$f"
   done
-  if [ "$n" = 0 ]; then
-    echo "  SKIP real: no real puzzle inputs (inputs/<year>/<DD>.txt) in this checkout; answers on real input are unverified"
-    echo "skipped: no real inputs" > "$ART/real.skip"; SKIPPED=1
+  echo "  real: $n days attempted, $missing unavailable. Answers are unverified."
+  if [ "$missing" -gt 0 ]; then
+    skip_real "$missing days without real inputs"
   fi
 }
 
@@ -108,7 +116,16 @@ case "${1:-}" in
   days) days ;;
   real) real ;;
   cleanup) cleanup ;;
-  all) if doctor; then test_gate; days; real; else FAILED=1; echo "  doctor failed: not driving this checkout"; fi; cleanup ;;
+  all)
+    if doctor; then
+      test_gate
+      days
+      skip_real "owner-only check excluded from all"
+    else
+      FAILED=1
+      echo "  doctor failed: not driving this checkout"
+    fi
+    cleanup ;;
   *) sed -n '2,3p' "$0"; exit 2 ;;
 esac
 result "$1"

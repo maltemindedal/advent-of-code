@@ -1,4 +1,4 @@
-# Day scripts on real inputs
+# Day scripts on real inputs (owner only)
 
 ## Sub-features
 
@@ -10,8 +10,11 @@ The owner saves a real input locally (git-ignored) and runs the day.
 
 ## Driving it with verify.sh
 
-`verify.sh real` runs each day that has a real input and checks that it exits 0.
-Without any real inputs it prints SKIP.
+`verify.sh all` records a skip without checking for personal files.
+Only the owner should run `verify.sh real`. It launches each available script
+directly, checks its exit status and reports attempted and unavailable days.
+Any missing inputs count as a skip. Any script failure fails the check.
+Answers remain unverified. Keep the captured output private.
 
 ## Gotchas
 

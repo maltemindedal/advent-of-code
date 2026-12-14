@@ -1,10 +1,15 @@
 from __future__ import annotations
 
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
 from typing import Protocol, cast
 
 import pytest
 
-from tests._helpers import find_days, load_day
+from tests._helpers import SOURCE_ROOT, find_days, load_day
 
 # `run("sample")` output per (year, day). Pins the printed labels and the YEAR/DAY wiring that
 # the day-level tests bypass. In 2025, day 8 part 1 is 20 (not the puzzle's 40) because `run`
@@ -60,3 +65,40 @@ def test_run_prints_sample_answers(year: int, day: int, capsys: pytest.CaptureFi
     assert (module.YEAR, module.DAY) == (year, day)
     module.run("sample")
     assert capsys.readouterr().out == EXPECTED_SAMPLE_OUTPUT[year, day]
+
+
+def _run_day07(root: Path) -> subprocess.CompletedProcess[str]:
+    # utils.io resolves inputs relative to its own file. Keep the editable install
+    # off sys.path (-S) so this process can only use the temporary input tree.
+    src = root / "src"
+    shutil.copytree(
+        SOURCE_ROOT / "utils", src / "utils", ignore=shutil.ignore_patterns("__pycache__")
+    )
+    return subprocess.run(  # noqa: S603 - fixed script and current interpreter
+        [sys.executable, "-S", SOURCE_ROOT / "2026/07/main.py"],
+        cwd=root,
+        env={**os.environ, "PYTHONPATH": str(src)},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def test_script_uses_default_input_and_locates_x(tmp_path: Path) -> None:
+    path = tmp_path / "inputs/2026/07.txt"
+    path.parent.mkdir(parents=True)
+    path.write_text("SHOVEL is at 3,5\nX is at 2,4\n", encoding="utf-8")
+    result = _run_day07(tmp_path)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == "Part 1: 3,5\nPart 2: 2,4\n"
+
+
+def test_script_reports_missing_default_input(tmp_path: Path) -> None:
+    result = _run_day07(tmp_path)
+    assert result.returncode != 0
+    assert result.stdout == ""
+    path = tmp_path.resolve() / "inputs/2026/07.txt"
+    assert result.stderr.rstrip().endswith(
+        f"FileNotFoundError: Input for 2026 day 7 not found at {path}. "
+        "Create it or adjust the path."
+    )
