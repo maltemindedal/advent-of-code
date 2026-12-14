@@ -2,12 +2,13 @@
 
 Every command this repository uses, what it reads, and the exact form CI runs. Run all commands from the repository root unless noted.
 
-The project defines no custom scripts (no Makefile, task runner or `[project.scripts]` entry). Every command is a `uv` invocation of a standard tool.
+The local planner uses Git to suggest a pytest command. CI runs the same full checks regardless of the plan.
 
 ## Summary
 
 | Task | Local command | CI command (`.github/workflows/ci.yml`) |
 | --- | --- | --- |
+| [Plan affected tests](../guides/verification.md) | `uv run --no-sync python -I -S tests/plan.py origin/main` | local advice only |
 | Install dependencies | `uv sync` | `uv sync --locked --all-groups` |
 | Run tests | `uv run pytest` | `uv run --no-sync pytest` |
 | Lint | `uv run ruff check .` | `uv run --no-sync ruff check .` |

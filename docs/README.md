@@ -16,6 +16,7 @@ Steps for a specific task, for anyone who has the project running.
 
 | Page | Covers |
 | --- | --- |
+| [Verify a change](guides/verification.md) | Plan focused tests from Git changes, reproduce a fix and collect evidence for review. |
 | [Running a day](guides/running-a-day.md) | Run a solution on your real input, the sample or another file; call `part1`/`part2` with non-default arguments; common errors. |
 | [Adding a day](guides/adding-a-day.md) | Create a day module, its inputs and its tests, including the first day of a new year. |
 

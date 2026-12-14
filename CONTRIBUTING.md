@@ -10,6 +10,8 @@ Follow [Getting started](docs/getting-started.md) through step 4. To add a solut
 
 ## Checks
 
+See [Verify a change](docs/guides/verification.md) to select tests during edits and collect evidence for review.
+
 CI runs these five commands on every pull request and every push to `main`, on Python 3.11, 3.12, 3.13, 3.14 and 3.15. To reproduce CI exactly, run them in this form:
 
 ```bash
