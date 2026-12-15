@@ -41,7 +41,7 @@ No `required-version` is set, so uv does not enforce a minimum uv version.
 
 `pyproject.toml` holds each floor and `uv.lock` holds each locked version; this page copies neither, because Dependabot changes them weekly. To list the locked versions of the direct dependencies, run `uv tree --depth 1 --frozen`.
 
-The `ty` floor names the release this tree was last type-checked against. ty is 0.0.x and `rules.all = "error"` turns on every rule a release adds, so a manual upgrade reads ty's changelog, runs `ty check`, and raises the floor to the version it verified.
+The `ty` floor names the release this tree was last type-checked against. With `rules.all = "error"`, an upgrade can expose new diagnostics. Read the changelog, sync the updated lockfile with `uv sync --locked --all-groups`, and run `uv run --no-sync ty check`. Fix any diagnostics before merging the new floor.
 
 ### `[tool.pytest]`
 

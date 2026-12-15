@@ -87,7 +87,7 @@ def reachable(
         if max_value is not None:
             results = {value for value in results if value <= max_value}
         frontier = results - seen
-        seen |= frontier
+        seen.update(frontier)
         pressed += 1
     return seen
 
