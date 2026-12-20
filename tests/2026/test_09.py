@@ -154,6 +154,18 @@ def test_every_two_by_two_board_matches_the_perimeter_cycle() -> None:
                 day09.close_loop(board)
 
 
+def test_every_three_by_four_obstruction_mask_matches_naive_loops() -> None:
+    for cells in product(".#", repeat=12):
+        board = ["".join(cells[start : start + 4]) for start in range(0, 12, 4)]
+        loops = _naive_loops(board)
+        if len(loops) == 1:
+            assert tuple(day09.close_loop(board)) in loops, board
+        else:
+            message = "More than one loop" if loops else "No single loop"
+            with pytest.raises(ValueError, match=message):
+                day09.close_loop(board)
+
+
 def test_random_boards_match_naive_loops() -> None:
     rng = random.Random(20250928)
     unique = several = none = 0
