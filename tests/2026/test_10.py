@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import random
 from collections import deque
+from itertools import product
 from typing import Protocol, cast
 
 import pytest
@@ -10,7 +11,7 @@ from tests._helpers import load_day
 from utils.io import read_input_lines
 
 
-class Region(Protocol):
+class RegionLike(Protocol):
     @property
     def robots(self) -> tuple[tuple[int, int], ...]: ...
 
@@ -19,15 +20,22 @@ class Region(Protocol):
 
 
 class Day10Module(Protocol):
-    def parse_input(self, lines: list[str]) -> list[Region]: ...
+    def Region(
+        self,
+        rows: tuple[str, ...],
+        robots: tuple[tuple[int, int], ...],
+        shelters: tuple[tuple[int, int], ...],
+    ) -> RegionLike: ...
 
-    def fewest_instructions(self, region: Region) -> int: ...
+    def parse_input(self, lines: list[str]) -> list[RegionLike]: ...
 
-    def part1(self, regions: list[Region]) -> int: ...
+    def fewest_instructions(self, region: RegionLike) -> int: ...
 
-    def fewest_broadcasts(self, region: Region) -> int: ...
+    def part1(self, regions: list[RegionLike]) -> int: ...
 
-    def part2(self, regions: list[Region]) -> int: ...
+    def fewest_broadcasts(self, region: RegionLike) -> int: ...
+
+    def part2(self, regions: list[RegionLike]) -> int: ...
 
 
 day10 = cast(Day10Module, load_day(2026, 10))
@@ -91,6 +99,20 @@ def test_random_regions_match_naive_search() -> None:
             assert day10.fewest_instructions(region) == expected, rows
     assert checked >= 100
     assert blocked >= 20
+
+
+def test_too_few_shelters_cannot_enter_assignment(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Without a free column, the matching loop would never finish.
+    def unexpected_assignment(_costs: object) -> None:
+        pytest.fail("More robots than shelters cannot be matched")
+
+    monkeypatch.setattr(day10, "_assignment_cost", unexpected_assignment)
+    for region in (
+        day10.Region(("@",), ((0, 0),), ()),
+        day10.Region(("@@S",), ((0, 0), (0, 1)), ((0, 2),)),
+    ):
+        with pytest.raises(ValueError, match="shelter"):
+            day10.fewest_instructions(region)
 
 
 def test_robots_swap_goals_in_a_corridor() -> None:
@@ -161,6 +183,37 @@ def test_random_broadcast_regions_match_naive_search() -> None:
     assert solved >= 50
     assert grouped >= 20
     assert blocked >= 20
+
+
+def test_grouped_broadcasts_match_naive_search_on_short_corridors() -> None:
+    # Include two possible shelters in one compartment and conflicting goals in others.
+    for rooms in product(("@S", "S@", "@.S", "S.@", "S@S"), repeat=4):
+        rows: list[str] = ["#".join(rooms)]
+        expected = _naive_broadcasts(rows)
+        (region,) = day10.parse_input(rows)
+        if expected is None:
+            with pytest.raises(ValueError, match="No sequence of broadcast"):
+                day10.fewest_broadcasts(region)
+        else:
+            assert day10.fewest_broadcasts(region) == expected, rooms
+
+
+@pytest.mark.parametrize(("line", "expected_groups"), [("@#S#@S#@S#@S", 0), ("@S#S@#@S#@S#@S", 1)])
+def test_broadcast_stops_at_first_impossible_group(
+    line: str, expected_groups: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls = 0
+
+    def impossible_group(_compartments: object) -> dict[tuple[int, ...], int]:
+        nonlocal calls
+        calls += 1
+        return {}
+
+    monkeypatch.setattr(day10, "_instructions_left", impossible_group)
+    (region,) = day10.parse_input([line])
+    with pytest.raises(ValueError, match="No sequence of broadcast"):
+        day10.fewest_broadcasts(region)
+    assert calls == expected_groups
 
 
 def test_broadcast_rejects_robots_sharing_a_compartment() -> None:
