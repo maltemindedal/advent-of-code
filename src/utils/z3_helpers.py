@@ -48,7 +48,8 @@ def sum_expr(terms: Sequence[z3.ArithRef]) -> z3.ArithRef | int:
 def minimize_expr(solver: z3.Optimize, expr: z3.ArithRef | int) -> None:
     """Add a minimization objective to a z3 optimizer."""
 
-    cast(Any, solver).minimize(expr)
+    objective = z3.IntVal(expr, ctx=solver.ctx) if isinstance(expr, int) else expr
+    solver.minimize(objective)
 
 
 def check_solver(solver: SolverLike) -> z3.CheckSatResult:
