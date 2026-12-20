@@ -111,6 +111,19 @@ def test_required_devices_match_enumeration_with_custom_endpoints() -> None:
             )
 
 
+def test_required_devices_are_a_set_and_may_include_the_endpoints() -> None:
+    graph = {"svr": ["a", "out"], "a": ["out"], "out": ["later"]}
+    assert day11.part2(graph, required=("out", "a", "svr", "a")) == 1
+    assert day11.part2(graph, required=("later",)) == 0
+    assert day11.part2(graph, required=("missing",)) == 0
+
+
+def test_many_required_devices_exclude_paths_that_skip_a_stop() -> None:
+    nodes = [f"n{i}" for i in range(100)]
+    graph = {node: nodes[i + 1 : i + 3] for i, node in enumerate(nodes)}
+    assert day11.part2(graph, nodes[0], nodes[-1], tuple(reversed(nodes))) == 1
+
+
 def test_deep_chain_counts_paths_and_rejects_a_back_edge() -> None:
     graph = {f"n{i}": [f"n{i + 1}"] for i in range(2000)}
     graph.update({"svr": ["dac"], "dac": ["n0"], "n2000": ["fft"], "fft": ["out"]})

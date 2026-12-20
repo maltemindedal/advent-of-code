@@ -75,7 +75,7 @@ ty runs with every rule as an error (`3c64d3b`), and only `# ty: ignore[<rule>]`
 
 ### z3 behind a typed wrapper
 
-z3's Python bindings return loosely typed values. `utils.z3_helpers` casts them once, in one module, so the day 10 solution is fully typed without suppressions (`3c64d3b`). Day 10 part 2 is the only z3 user: it is an integer program that minimises total button presses subject to exact counter targets. Day 11 part 2 uses a bitmask dynamic program over a topological order, which its docstring says avoids the need for a general-purpose solver.
+z3's Python bindings return loosely typed values. `utils.z3_helpers` casts them once, in one module, so the day 10 solution is fully typed without suppressions (`3c64d3b`). Day 10 part 2 is the only z3 user: it is an integer program that minimises total button presses subject to exact counter targets. Day 11 part 2 counts paths in topological order. When a required device is reached, every incoming path has already been counted. Keeping only that device's count discards every path that bypassed it. This takes at most one count per device, independent of how many devices are required.
 
 ### Each test file gets a path-based module name
 
