@@ -42,6 +42,21 @@ def _validate_shape(grid: list[str], sid: int | None = None) -> None:
         raise ValueError(f"{label} has no occupied cells")
 
 
+def _validate_region(shapes: dict[int, list[str]], region: tuple[int, int, list[int]]) -> None:
+    w, h, counts = region
+    if not shapes:
+        raise ValueError("No shapes found")
+    if w <= 0 or h <= 0:
+        raise ValueError(f"Invalid region size: {w}x{h}")
+    for sid in range(len(counts)):
+        if sid not in shapes:
+            raise ValueError(f"Missing shape {sid}")
+    if len(counts) != len(shapes):
+        raise ValueError(f"Region count vector needs one entry per shape, got {len(counts)}")
+    if any(c < 0 for c in counts):
+        raise ValueError("Present counts cannot be negative")
+
+
 def parse_input(lines: Iterable[str]) -> ParsedInput:
     """Parse the present shapes and regions.
 
@@ -104,22 +119,10 @@ def parse_input(lines: Iterable[str]) -> ParsedInput:
         _validate_shape(grid, sid)
         shapes[sid] = grid
 
-    if not shapes:
-        raise ValueError("No shapes found")
     if not regions:
         raise ValueError("No regions found")
-
-    # Validate region count vectors
-    n_shapes = max(shapes) + 1
-    for w, h, counts in regions:
-        if w <= 0 or h <= 0:
-            raise ValueError(f"Invalid region size: {w}x{h}")
-        if len(counts) != n_shapes:
-            raise ValueError(
-                f"Region count vector length {len(counts)} does not match shapes 0..{n_shapes - 1}"
-            )
-        if any(c < 0 for c in counts):
-            raise ValueError("Present counts cannot be negative")
+    for region in regions:
+        _validate_region(shapes, region)
 
     return ParsedInput(shapes=shapes, regions=regions)
 
@@ -279,6 +282,7 @@ def can_fit_region(shapes: dict[int, list[str]], region: tuple[int, int, list[in
     the provided 2025 Day 12 input sizes.
     """
 
+    _validate_region(shapes, region)
     w, h, counts = region
     n_shapes = len(counts)
 
@@ -287,10 +291,7 @@ def can_fit_region(shapes: dict[int, list[str]], region: tuple[int, int, list[in
     areas: list[int] = []
     min_bounds_ok = True
     for sid in range(n_shapes):
-        grid = shapes.get(sid)
-        if grid is None:
-            raise ValueError(f"Missing shape {sid}")
-        oris = list(_cached_orientations(tuple(grid)))
+        oris = list(_cached_orientations(tuple(shapes[sid])))
         shape_oris.append(oris)
         areas.append(len(oris[0].cells))
         if counts[sid] > 0 and all(ori.width > w or ori.height > h for ori in oris):

@@ -57,6 +57,38 @@ def test_invalid_grids_fail_during_parsing_and_direct_calls(grid: list[str], mes
         day12.can_fit_region({0: grid}, (2, 2, [1]))
 
 
+@pytest.mark.parametrize(
+    ("width", "height", "counts", "message"),
+    [
+        (0, 1, [0], "Invalid region size"),
+        (1, 0, [0], "Invalid region size"),
+        (2, 2, [-1], "negative"),
+        (15, 15, [-1], "negative"),
+        (1, 1, [], "count vector"),
+        (1, 1, [1, 0], "Missing shape 1"),
+    ],
+)
+def test_region_validation_matches_for_parsing_and_direct_calls(
+    width: int, height: int, counts: list[int], message: str
+) -> None:
+    line = f"{width}x{height}: " + " ".join(map(str, counts))
+    with pytest.raises(ValueError, match=message):
+        day12.parse_input(["0:", "#", line])
+    with pytest.raises(ValueError, match=message):
+        day12.can_fit_region({0: ["#"]}, (width, height, counts))
+
+
+def test_missing_shape_cannot_hide_behind_a_zero_count() -> None:
+    with pytest.raises(ValueError, match="Missing shape 1"):
+        day12.parse_input(["0:", "#", "2:", "##", "2x2: 1 0 1"])
+
+
+def test_empty_request_still_needs_a_shape_catalogue() -> None:
+    with pytest.raises(ValueError, match="No shapes"):
+        day12.can_fit_region({}, (1, 1, []))
+    assert day12.can_fit_region({0: ["##"]}, (1, 1, [0])) is True
+
+
 def test_sample_third_region_is_impossible_exact() -> None:
     lines = read_input_lines(2025, 12, variant="sample")
     parsed = day12.parse_input(lines)
