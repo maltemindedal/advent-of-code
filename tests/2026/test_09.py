@@ -154,6 +154,18 @@ def test_every_two_by_two_board_matches_the_perimeter_cycle() -> None:
                 day09.close_loop(board)
 
 
+def test_every_three_by_four_obstruction_mask_matches_naive_loops() -> None:
+    for cells in product(".#", repeat=12):
+        board = ["".join(cells[start : start + 4]) for start in range(0, 12, 4)]
+        loops = _naive_loops(board)
+        if len(loops) == 1:
+            assert tuple(day09.close_loop(board)) in loops, board
+        else:
+            message = "More than one loop" if loops else "No single loop"
+            with pytest.raises(ValueError, match=message):
+                day09.close_loop(board)
+
+
 def test_random_boards_match_naive_loops() -> None:
     rng = random.Random(20250928)
     unique = several = none = 0
@@ -211,10 +223,52 @@ def test_rejects_a_board_with_no_single_loop(board: list[str]) -> None:
         day09.close_loop(board)
 
 
+@pytest.mark.parametrize(
+    "board",
+    [
+        ["." * 9] * 9,
+        ["......#......"] * 6,
+        ["........", "..#.....", ".....#..", "........"],
+    ],
+)
+def test_impossible_boards_skip_loop_search(
+    board: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def unexpected_search(*_args: object) -> None:
+        pytest.fail("A disconnected or colour-imbalanced board cannot contain a spanning loop")
+
+    monkeypatch.setattr(day09, "_LoopSearch", unexpected_search)
+    with pytest.raises(ValueError, match="No single loop"):
+        day09.close_loop(board)
+
+
 def test_undamaged_board() -> None:
     board = day09.parse_input(["F-7", "|#|", "L-J"])
     assert day09.repair(board) == board
     assert day09.part1(board) == 50104
+
+
+@pytest.mark.parametrize(
+    ("board", "message"),
+    [
+        ([], "empty input"),
+        ([""], "empty input"),
+        (["..", "..#"], "Row 2 has 3 tiles"),
+        (["...", ".."], "Row 2 has 2 tiles"),
+        (["?.", ".."], "unknown tiles"),
+    ],
+)
+def test_direct_calls_reject_malformed_boards(board: list[str], message: str) -> None:
+    for solve in (day09.repair, day09.print_time, day09.close_loop, day09.part1, day09.part2):
+        with pytest.raises(ValueError, match=message):
+            solve(board)
+
+
+def test_only_the_parser_strips_whitespace_and_skips_blank_lines() -> None:
+    lines = [" .. ", "", ".."]
+    assert day09.parse_input(lines) == ["..", ".."]
+    with pytest.raises(ValueError, match="unknown tiles"):
+        day09.close_loop(lines)
 
 
 def test_position_factor() -> None:

@@ -28,7 +28,12 @@ def parse_input(lines: list[str]) -> list[str]:
     """Return the rows of the mainboard sketch."""
 
     rows = [line.strip() for line in lines if line.strip()]
-    if not rows:
+    _validate_board(rows)
+    return rows
+
+
+def _validate_board(rows: list[str]) -> None:
+    if not rows or not rows[0]:
         raise ValueError("Expected a mainboard sketch, got an empty input")
     width = len(rows[0])
     allowed = {OBSTRUCTION, DAMAGED, *SHAPES}
@@ -37,7 +42,6 @@ def parse_input(lines: list[str]) -> list[str]:
             raise ValueError(f"Row {number} has {len(row)} tiles; expected {width}")
         if unknown := sorted(set(row) - allowed):
             raise ValueError(f"Row {number} has unknown tiles {unknown}; expected only '#.|-F7LJ'")
-    return rows
 
 
 def repair(board: list[str]) -> list[str]:
@@ -50,6 +54,7 @@ def repair(board: list[str]) -> list[str]:
     and following its consequences) settles tiles of the larger example that its answer leaves out.
     """
 
+    _validate_board(board)
     height, width = len(board), len(board[0])
     options = {
         (row, col): set(SHAPES) if tile == DAMAGED else {tile}
@@ -102,6 +107,7 @@ def _known(shapes: set[str] | None) -> str:
 def print_time(board: list[str]) -> int:
     """Return the microseconds to print the known traces of `board` (without deducing any)."""
 
+    _validate_board(board)
     return sum(
         PRINT_TIMES[tile] * (1 + row + 1000 * col)
         for row, line in enumerate(board)
@@ -116,13 +122,38 @@ def part1(board: list[str]) -> int:
     return print_time(repair(board))
 
 
+def _can_span(tiles: list[tuple[int, int]]) -> bool:
+    # Each step changes checkerboard colour. A cycle needs equally many of each.
+    if not tiles or 2 * sum((row + col) % 2 for row, col in tiles) != len(tiles):
+        return False
+
+    # Even with all trace shapes free, a loop cannot cross an obstruction.
+    remaining = set(tiles)
+    stack = [remaining.pop()]
+    while stack:
+        row, col = stack.pop()
+        for dr, dc in _DIRECTIONS:
+            neighbour = (row + dr, col + dc)
+            if neighbour in remaining:
+                remaining.remove(neighbour)
+                stack.append(neighbour)
+    return not remaining
+
+
 def close_loop(board: list[str]) -> list[str]:
     """Return the board with every trace filled in so that all of them form one closed loop.
 
     Raises `ValueError` when no loop fits the board or when more than one does.
     """
 
-    loops = _LoopSearch(board).loops(limit=2)
+    _validate_board(board)
+    tiles = [
+        (row, col)
+        for row, line in enumerate(board)
+        for col, tile in enumerate(line)
+        if tile != OBSTRUCTION
+    ]
+    loops = _LoopSearch(board, tiles).loops(limit=2) if _can_span(tiles) else []
     if not loops:
         raise ValueError("No single loop through every trace fits the board")
     if len(loops) > 1:
@@ -143,13 +174,8 @@ class _LoopSearch:
     (on, then off) at a trace already half-connected, and undo through the trail on a dead end.
     """
 
-    def __init__(self, board: list[str]) -> None:
-        self.tiles = [
-            (row, col)
-            for row, line in enumerate(board)
-            for col, tile in enumerate(line)
-            if tile != OBSTRUCTION
-        ]
+    def __init__(self, board: list[str], tiles: list[tuple[int, int]]) -> None:
+        self.tiles = tiles
         index = {tile: number for number, tile in enumerate(self.tiles)}
         self.height, self.width = len(board), len(board[0])
         # Each edge joins a tile to its neighbour to the east or south.
@@ -255,7 +281,7 @@ class _LoopSearch:
 
         found: list[list[str]] = []
         self.pending = list(range(len(self.tiles)))
-        if not self.tiles or not self.consistent or not self._propagate():
+        if not self.consistent or not self._propagate():
             return found
         branches: list[tuple[int, int, list[int]]] = []  # (trail mark, edge, values left)
         while True:
