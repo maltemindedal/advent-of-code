@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import random
 from collections import deque
+from heapq import heappop
 from typing import Protocol, cast
 
 import pytest
@@ -124,6 +125,27 @@ def test_single_cell_room() -> None:
 
 def test_straight_crossing_at_full_depth() -> None:
     rooms = day12.parse_input([*_ROOM.splitlines()])
+    assert day12.part1(rooms) == 3**10 - 1
+
+
+def test_straight_row_bypasses_blocked_rooms(monkeypatch: pytest.MonkeyPatch) -> None:
+    template = ("TTT", "TtT", "TTT")
+    rooms = {
+        "T": day12.Room(template, ("#.#", "...", "#.#")),
+        "t": day12.Room(template, ("#.#", ".#.", "#.#")),
+    }
+
+    # Guard the full-depth test against expanding the workshop if the shortcut regresses.
+    pops = 0
+
+    def bounded_pop(queue: list[tuple[int, tuple[int, int]]]) -> tuple[int, tuple[int, int]]:
+        nonlocal pops
+        pops += 1
+        if pops > 1000:
+            pytest.fail("A straight crossing already attains the minimum possible distance")
+        return heappop(queue)
+
+    monkeypatch.setattr(day12, "heappop", bounded_pop)
     assert day12.part1(rooms) == 3**10 - 1
 
 
