@@ -25,6 +25,8 @@ def parse_input(lines: list[str]) -> list[Rotation]:
         direction = line[0]
         if direction not in {"L", "R"}:
             raise ValueError(f"Unexpected direction in line: {line}")
+        if not line[1:].isdecimal():
+            raise ValueError(f"Expected an unsigned decimal click count in line: {line}")
         steps = int(line[1:])
         rotations.append(Rotation(direction, steps))
     return rotations

@@ -27,7 +27,7 @@ Names starting with `_` are internal helpers.
 
 | Day | `parse_input` returns | `part1` | `part2` |
 | --- | --- | --- | --- |
-| 1 | `list[Rotation]` | `(rotations, start=50)` | `(rotations, start=50)` |
+| 1 | `list[Rotation]` (each rotation is `L` or `R` followed by an unsigned decimal click count) | `(rotations, start=50)` | `(rotations, start=50)` |
 | 2 | `list[IdRange]` | `(ranges)` | `(ranges)` |
 | 3 | `list[str]` | `(banks)` | `(banks)` |
 | 4 | `list[str]` (rows containing only `@` and `.`, with equal widths) | `(grid)` | `(grid)` |
