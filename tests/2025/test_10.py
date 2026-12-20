@@ -41,6 +41,19 @@ def test_combo_button_shortcut() -> None:
     assert day10.part1(machines) == 1
 
 
+def test_many_duplicate_buttons_only_need_one_press() -> None:
+    line = "[#] " + "(0) " * 100
+    assert day10.part1(day10.parse_input([line])) == 1
+
+
+def test_many_distinct_buttons_can_share_light_patterns() -> None:
+    wiring = " ".join(f"({a},{b})" for a, b in combinations(range(12), 2))
+    assert day10.part1(day10.parse_input([f"[####........] {wiring}"])) == 2
+    # Toggling pairs always leaves an even number of lights on.
+    with pytest.raises(ValueError, match="unreachable"):
+        day10.part1(day10.parse_input([f"[#...........] {wiring}"]))
+
+
 def _fewest_light_presses(buttons: list[tuple[int, ...]], target: set[int]) -> int | None:
     # Pressing the same button twice cancels out. Try all subsets in size order.
     for size in range(len(buttons) + 1):

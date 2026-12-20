@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from collections import deque
 from collections.abc import Iterable
 from dataclasses import dataclass
 
@@ -108,35 +109,27 @@ def parse_input(lines: Iterable[str]) -> list[Machine]:
 
 
 def _min_presses(target_mask: int, buttons: list[int]) -> int:
-    """Return the minimum number of button presses to reach ``target_mask``.
+    """Find the shortest sequence of presses by visiting each light pattern once."""
 
-    A subset dynamic program checks every set of buttons. Each button needs at most
-    one press because pressing it twice cancels out over GF(2).
-    """
-
-    n = len(buttons)
     if target_mask == 0:
         return 0
-    if n == 0:
+    if not buttons:
         raise ValueError("No buttons available to toggle lights")
 
-    states = [0] * (1 << n)
-    best: int | None = None
+    toggles = set(buttons) - {0}
+    seen = {0}
+    queue = deque([(0, 0)])
+    while queue:
+        pattern, presses = queue.popleft()
+        for toggle in toggles:
+            after = pattern ^ toggle
+            if after == target_mask:
+                return presses + 1
+            if after not in seen:
+                seen.add(after)
+                queue.append((after, presses + 1))
 
-    for mask in range(1, 1 << n):
-        lsb = mask & -mask
-        idx = lsb.bit_length() - 1
-        states[mask] = states[mask ^ lsb] ^ buttons[idx]
-
-    for mask, state in enumerate(states):
-        if state == target_mask:
-            presses = mask.bit_count()
-            if best is None or presses < best:
-                best = presses
-
-    if best is None:
-        raise ValueError("Target configuration is unreachable with the available buttons")
-    return best
+    raise ValueError("Target configuration is unreachable with the available buttons")
 
 
 def _compress_vectors(vectors: list[list[int]]) -> list[tuple[int, ...]]:
