@@ -91,6 +91,7 @@ Importing the module raises ``ImportError("z3-solver is required. Install with `
 | `Expr` | `z3.ExprRef` |
 | `SolverLike` | `z3.Solver \| z3.Optimize` |
 | `SAT` | `z3.sat`, the result `check_solver` returns when the constraints are satisfiable |
+| `UNSAT` | `z3.unsat`, the result for proven infeasibility. An inconclusive check returns `z3.unknown`. |
 
 ### Functions
 

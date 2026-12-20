@@ -12,6 +12,7 @@ ArithExpr = z3.ArithRef
 Expr = z3.ExprRef
 SolverLike = z3.Solver | z3.Optimize
 SAT = z3.sat
+UNSAT = z3.unsat
 
 
 def make_solver() -> z3.Solver:

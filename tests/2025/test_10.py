@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Protocol, cast
 
 import pytest
+import z3
 
 from tests._helpers import load_day
 from utils.io import read_input_lines
@@ -72,6 +73,12 @@ def test_part2_unsolvable_machine_is_the_inf_sentinel(line: str) -> None:
     # The sentinel is simply summed with the other machines.
     both = day10.parse_input([line, "[#] (0) {5}"])
     assert day10.part2(both) == day10.INF + 5
+
+
+def test_inconclusive_solver_is_not_an_impossible_machine(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(day10, "check_solver", lambda _solver: z3.unknown)
+    with pytest.raises(ValueError, match="inconclusive"):
+        day10.part2(day10.parse_input(["[#] (0) {1}"]))
 
 
 def _fewest_presses(buttons: list[tuple[int, ...]], targets: list[int]) -> int:
