@@ -11,6 +11,8 @@ from utils.io import read_input_lines
 
 
 class Day12Module(Protocol):
+    def Room(self, recursive: tuple[str, ...], mundane: tuple[str, ...]) -> object: ...
+
     def parse_input(self, lines: list[str]) -> dict[str, object]: ...
 
     def part1(self, rooms: dict[str, object], expansions: int = 8) -> int: ...
@@ -71,6 +73,34 @@ def test_matches_breadth_first_search_on_small_workshops() -> None:
             else:
                 assert day12.part1(rooms, expansions=expansions) == expected
             grid = _expand(grid, templates)
+
+
+@pytest.mark.parametrize(
+    ("template", "floor", "message"),
+    [
+        ((), (".",), "square"),
+        (("T",), (), "square"),
+        (("TT",), (".",), "square"),
+        (("T",), ("?",), "tile"),
+        (("T",), ("#",), "opening"),
+        (("X",), (".",), "Unknown"),
+    ],
+)
+def test_direct_room_validation(
+    template: tuple[str, ...], floor: tuple[str, ...], message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        day12.part1({"T": day12.Room(template, floor)}, expansions=0)
+
+
+def test_direct_workshop_validation() -> None:
+    start = day12.Room(("T",), (".",))
+    with pytest.raises(ValueError, match="Missing"):
+        day12.part1({})
+    with pytest.raises(ValueError, match="name"):
+        day12.part1({"T": start, "TT": start})
+    with pytest.raises(ValueError, match="sizes"):
+        day12.part2({"T": start, "X": day12.Room(("TT", "TT"), (".",))})
 
 
 def test_negative_expansions() -> None:

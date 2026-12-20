@@ -35,9 +35,20 @@ def parse_input(lines: list[str]) -> dict[str, Room]:
         if name in rooms:
             raise ValueError(f"Duplicate room {name}")
 
-        room = Room(tuple(template.splitlines()), tuple(floor.splitlines()))
+        rooms[name] = Room(tuple(template.splitlines()), tuple(floor.splitlines()))
+    _validate_rooms(rooms)
+    return rooms
+
+
+def _validate_rooms(rooms: dict[str, Room]) -> None:
+    if "T" not in rooms:
+        raise ValueError("Missing starting room T")
+    start = rooms["T"]
+    for name, room in rooms.items():
+        if len(name) != 1 or name.isspace():
+            raise ValueError(f"Invalid room name: {name!r}")
         for grid in (room.recursive, room.mundane):
-            if any(len(row) != len(grid) for row in grid):
+            if not grid or any(len(row) != len(grid) for row in grid):
                 raise ValueError(f"Expected square diagrams for room {name}")
         tiles = room.mundane
         if set("".join(tiles)) - {"#", "."}:
@@ -45,18 +56,11 @@ def parse_input(lines: list[str]) -> dict[str, Room]:
         walls = (tiles[0], tiles[-1], *("".join(row[x] for row in tiles) for x in (0, -1)))
         if any(wall.count(".") != 1 for wall in walls):
             raise ValueError(f"Expected one opening per wall in room {name}")
-        rooms[name] = room
-
-    if "T" not in rooms:
-        raise ValueError("Missing starting room T")
-    start = rooms["T"]
-    for name, room in rooms.items():
         if len(room.recursive) != len(start.recursive) or len(room.mundane) != len(start.mundane):
             raise ValueError(f"Inconsistent diagram sizes in room {name}")
         unknown = set("".join(room.recursive)) - rooms.keys()
         if unknown:
             raise ValueError(f"Unknown room names in {name}: {sorted(unknown)}")
-    return rooms
 
 
 def _boundary_distances(graph: Graph, size: int) -> Graph:
@@ -109,6 +113,7 @@ def part1(rooms: dict[str, Room], expansions: int = 8) -> int:
     if expansions < 0:
         raise ValueError("Expected a non-negative expansion count")
 
+    _validate_rooms(rooms)
     # Track which names actually occur at each depth, starting with T's template.
     start = rooms["T"]
     width = len(start.mundane)
