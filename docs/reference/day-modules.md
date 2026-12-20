@@ -35,7 +35,7 @@ Names starting with `_` are internal helpers.
 | 6 | `list[Problem]` | `(problems)` | `(lines)`: takes the raw input lines and parses them with `parse_input_columns` |
 | 7 | (no `parse_input`) | `(lines)` | `(lines)` |
 | 8 | `list[Point3D]` | `(points, pairs_to_connect=1000)` | `(points)` |
-| 9 | `list[Point]` | `(points)` | `(points)` |
+| 9 | `list[Point]` | `(points)` | `(points)` counts whole tiles. The polygon sweep uses exact half-tile coordinates so large translations preserve the area. |
 | 10 | `list[Machine]` | `(machines)` | `(machines)`: solved with `utils.z3_helpers`. Infeasible machines contribute `INF`. Inconclusive checks raise `ValueError` |
 | 11 | `Graph` (`dict[str, list[str]]`) | `(graph, start="you", end="out")` | `(graph, start="svr", end="out", required=("dac", "fft"))` |
 | 12 | `ParsedInput` | `(parsed)` | `(parsed)`: returns the same value as `part1` |

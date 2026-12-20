@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from bisect import bisect_left, bisect_right
-from itertools import accumulate
+from fractions import Fraction
+from itertools import accumulate, pairwise
 
 from utils.io import read_input_lines
 
@@ -9,9 +10,10 @@ YEAR = 2025
 DAY = 9
 
 Point = tuple[int, int]
+Coordinate = int | Fraction
 
 
-def _row_spans(poly: list[Point], y: float) -> list[tuple[float, float]]:
+def _row_spans(poly: list[Point], y: int) -> list[tuple[Coordinate, Coordinate]]:
     """Return the closed x-intervals where the line at ``y`` is inside or on the polygon.
 
     A point (x, y) is inside or on the boundary exactly when x lies in one of these intervals.
@@ -21,8 +23,8 @@ def _row_spans(poly: list[Point], y: float) -> list[tuple[float, float]]:
     even number of them, and consecutive pairs of the sorted crossings bound the interior.
     """
 
-    spans: list[tuple[float, float]] = []
-    crossings: list[float] = []
+    spans: list[tuple[Coordinate, Coordinate]] = []
+    crossings: list[Coordinate] = []
     for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1], strict=True):
         if x1 == x2:
             if min(y1, y2) <= y <= max(y1, y2):
@@ -30,41 +32,41 @@ def _row_spans(poly: list[Point], y: float) -> list[tuple[float, float]]:
         elif y1 == y2 and y == y1:
             spans.append((min(x1, x2), max(x1, x2)))
         if (y1 > y) != (y2 > y):
-            crossings.append(x1 + (y - y1) / (y2 - y1) * (x2 - x1))
+            if x1 == x2:
+                crossings.append(x1)
+            else:
+                crossings.append(x1 + Fraction((y - y1) * (x2 - x1), y2 - y1))
     crossings.sort()
     spans.extend(zip(crossings[0::2], crossings[1::2], strict=True))
     return spans
 
 
-def _make_bounds(coords: set[int]) -> list[float]:
-    values = sorted(coords)
-    bounds = {values[0] - 0.5, values[-1] + 0.5}
-    for v in values:
-        bounds.add(v - 0.5)
-        bounds.add(v + 0.5)
-    return sorted(bounds)
+def _make_bounds(coords: set[int]) -> list[int]:
+    return sorted({v + offset for v in coords for offset in (-1, 1)})
 
 
-def _tile_index(value: int, bounds: list[float]) -> int:
-    return bisect_right(bounds, value) - 1
+def _tile_index(value: int, bounds: list[int]) -> int:
+    return bisect_right(bounds, 2 * value) - 1
 
 
-def _build_allowed_prefix(points: list[Point]) -> tuple[list[float], list[float], list[list[int]]]:
-    xs = _make_bounds({p[0] for p in points})
-    ys = _make_bounds({p[1] for p in points})
+def _build_allowed_prefix(points: list[Point]) -> tuple[list[int], list[int], list[list[int]]]:
+    # In half-tile units every boundary is odd, so cell centres are integers too.
+    scaled = [(2 * x, 2 * y) for x, y in points]
+    xs = _make_bounds({x for x, _ in scaled})
+    ys = _make_bounds({y for _, y in scaled})
 
-    widths = [round(xs[i + 1] - xs[i]) for i in range(len(xs) - 1)]
-    heights = [round(ys[j + 1] - ys[j]) for j in range(len(ys) - 1)]
-    sample_xs = [(xs[i] + xs[i + 1]) / 2.0 for i in range(len(widths))]
+    widths = [(right - left) // 2 for left, right in pairwise(xs)]
+    heights = [(bottom - top) // 2 for top, bottom in pairwise(ys)]
+    sample_xs = [(left + right) // 2 for left, right in pairwise(xs)]
 
     # A cell is allowed when its centre is inside or on the polygon. Sweep one row of cells at a
     # time: find the allowed columns from the row's x-intervals, then add the row's tiles to the
     # running 2D prefix sums. rows[j][i] covers the cells left of column i and above row j.
     rows = [[0] * len(xs)]
     for j, height in enumerate(heights):
-        sample_y = (ys[j] + ys[j + 1]) / 2.0
+        sample_y = (ys[j] + ys[j + 1]) // 2
         allowed = [0] * len(widths)
-        for start, end in _row_spans(points, sample_y):
+        for start, end in _row_spans(scaled, sample_y):
             lo = bisect_left(sample_xs, start)
             hi = bisect_right(sample_xs, end)
             allowed[lo:hi] = widths[lo:hi]

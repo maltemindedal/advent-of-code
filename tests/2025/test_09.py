@@ -20,7 +20,7 @@ class Day09Module(Protocol):
 
     def _build_allowed_prefix(
         self, points: list[Point2D]
-    ) -> tuple[list[float], list[float], list[list[int]]]: ...
+    ) -> tuple[list[int], list[int], list[list[int]]]: ...
 
 
 day09 = cast(Day09Module, load_day(2025, 9))
@@ -46,6 +46,20 @@ def test_sample_max_area_two_corners() -> None:
 def test_sample_green_limited_area() -> None:
     points = day09.parse_input(SAMPLE_INPUT)
     assert day09.part2(points) == 24
+
+
+@pytest.mark.parametrize(("dx", "dy"), [(2**52, 0), (0, -(2**53)), (10**100, -(10**100))])
+def test_large_translations_preserve_rectangle_areas(dx: int, dy: int) -> None:
+    points = day09.parse_input(SAMPLE_INPUT)
+    translated = [(x + dx, y + dy) for x, y in points]
+    assert day09.part1(translated) == 50
+    assert day09.part2(translated) == 24
+
+
+def test_large_coordinate_gap_keeps_every_tile() -> None:
+    limit = 2**60
+    points = [(-limit, 0), (limit, 0), (limit, 2), (-limit, 2)]
+    assert day09.part2(points) == (2 * limit + 1) * 3
 
 
 def test_concave_shape_blocks_outside_rectangles() -> None:
@@ -206,12 +220,18 @@ GENERATED_POLYGONS = _generated_polygons()
 
 def test_allowed_prefix_matches_naive_reference() -> None:
     for points in GENERATED_POLYGONS:
-        assert day09._build_allowed_prefix(points) == _ref_allowed_prefix(points), points
+        xs, ys, prefix = day09._build_allowed_prefix(points)
+        # Compare the solver's half-tile units with the reference's tile units.
+        actual = ([x / 2 for x in xs], [y / 2 for y in ys], prefix)
+        assert actual == _ref_allowed_prefix(points), points
 
 
 def test_part2_matches_naive_reference() -> None:
     for points in GENERATED_POLYGONS:
-        assert day09.part2(points) == _ref_part2(points), points
+        expected = _ref_part2(points)
+        assert day09.part2(points) == expected, points
+        translated = [(x + 2**60, y - 2**60) for x, y in points]
+        assert day09.part2(translated) == expected, points
 
 
 @pytest.mark.parametrize(
