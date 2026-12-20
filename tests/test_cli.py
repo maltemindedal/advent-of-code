@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import os
 import shutil
 import subprocess
 import sys
@@ -67,7 +66,7 @@ def test_run_prints_sample_answers(year: int, day: int, capsys: pytest.CaptureFi
     assert capsys.readouterr().out == EXPECTED_SAMPLE_OUTPUT[year, day]
 
 
-def _run_day07(root: Path) -> subprocess.CompletedProcess[str]:
+def _run_script(root: Path, day: int) -> subprocess.CompletedProcess[str]:
     # utils.io resolves inputs relative to its own file. Keep the editable install
     # off sys.path (-S) so this process can only use the temporary input tree.
     src = root / "src"
@@ -75,30 +74,55 @@ def _run_day07(root: Path) -> subprocess.CompletedProcess[str]:
         SOURCE_ROOT / "utils", src / "utils", ignore=shutil.ignore_patterns("__pycache__")
     )
     return subprocess.run(  # noqa: S603 - fixed script and current interpreter
-        [sys.executable, "-S", SOURCE_ROOT / "2026/07/main.py"],
+        [sys.executable, "-S", SOURCE_ROOT / f"2026/{day:02d}/main.py"],
         cwd=root,
-        env={**os.environ, "PYTHONPATH": str(src)},
+        timeout=10,
+        env={"PYTHONPATH": str(src)},
         capture_output=True,
         text=True,
         check=False,
     )
 
 
+def test_script_places_default_target(tmp_path: Path) -> None:
+    # Keep the target off-centre so a wrong orientation changes the answer.
+    lights = {(47, 30): 1, (29, 59): 2, (56, 35): 3, (40, 48): 2026}
+    next_id = 4
+    for x in range(29, 60):
+        for y in range(30, 61):
+            if (x, y) not in lights:
+                lights[x, y] = next_id
+                next_id += 1
+
+    lines: list[str] = []
+    for (x, y), light in lights.items():
+        adjacent = [str(lights[p]) for p in ((x + 1, y), (x, y + 1)) if p in lights]
+        if adjacent:
+            lines.append(f"{light}-{','.join(adjacent)}")
+    path = tmp_path / "inputs/2026/06.txt"
+    path.parent.mkdir(parents=True)
+    path.write_text("\n".join(lines), encoding="utf-8")
+    result = _run_script(tmp_path, 6)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == "Part 1: 482\nPart 2: 40,48\n"
+
+
 def test_script_uses_default_input_and_locates_x(tmp_path: Path) -> None:
     path = tmp_path / "inputs/2026/07.txt"
     path.parent.mkdir(parents=True)
     path.write_text("SHOVEL is at 3,5\nX is at 2,4\n", encoding="utf-8")
-    result = _run_day07(tmp_path)
+    result = _run_script(tmp_path, 7)
     assert result.returncode == 0, result.stderr
     assert result.stdout == "Part 1: 3,5\nPart 2: 2,4\n"
 
 
-def test_script_reports_missing_default_input(tmp_path: Path) -> None:
-    result = _run_day07(tmp_path)
+@pytest.mark.parametrize("day", [6, 7])
+def test_script_reports_missing_default_input(tmp_path: Path, day: int) -> None:
+    result = _run_script(tmp_path, day)
     assert result.returncode != 0
     assert result.stdout == ""
-    path = tmp_path.resolve() / "inputs/2026/07.txt"
+    path = tmp_path.resolve() / f"inputs/2026/{day:02d}.txt"
     assert result.stderr.rstrip().endswith(
-        f"FileNotFoundError: Input for 2026 day 7 not found at {path}. "
+        f"FileNotFoundError: Input for 2026 day {day} not found at {path}. "
         "Create it or adjust the path."
     )
