@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import random
 from collections import deque
+from heapq import heappop
 from typing import Protocol, cast
 
 import pytest
@@ -11,6 +12,8 @@ from utils.io import read_input_lines
 
 
 class Day12Module(Protocol):
+    def Room(self, recursive: tuple[str, ...], mundane: tuple[str, ...]) -> object: ...
+
     def parse_input(self, lines: list[str]) -> dict[str, object]: ...
 
     def part1(self, rooms: dict[str, object], expansions: int = 8) -> int: ...
@@ -50,12 +53,17 @@ def _cross(grid: list[str]) -> int | None:
     return None
 
 
-def test_matches_breadth_first_search_on_small_workshops() -> None:
+@pytest.mark.parametrize(
+    "floors",
+    [
+        {"T": ["#.#", "...", "#.#"], "t": ["#.#", ".#.", "#.#"]},
+        # Adjacent doors only match when the two rooms have opposite offsets.
+        {"T": ["#.##", "...#", "#...", "##.#"], "t": ["##.#", "#...", "...#", "#.##"]},
+        {"T": ["#.#", "...", "#.#"], "t": [".##", "###", "##."]},
+    ],
+)
+def test_matches_breadth_first_search_on_small_workshops(floors: dict[str, list[str]]) -> None:
     rng = random.Random(20250928)
-    floors = {
-        "T": ["#.#", "...", "#.#"],
-        "t": ["#.#", ".#.", "#.#"],
-    }
     for _ in range(30):
         templates = {name: ["".join(rng.choices("TTt", k=3)) for _ in range(3)] for name in floors}
         lines: list[str] = []
@@ -73,6 +81,34 @@ def test_matches_breadth_first_search_on_small_workshops() -> None:
             grid = _expand(grid, templates)
 
 
+@pytest.mark.parametrize(
+    ("template", "floor", "message"),
+    [
+        ((), (".",), "square"),
+        (("T",), (), "square"),
+        (("TT",), (".",), "square"),
+        (("T",), ("?",), "tile"),
+        (("T",), ("#",), "opening"),
+        (("X",), (".",), "Unknown"),
+    ],
+)
+def test_direct_room_validation(
+    template: tuple[str, ...], floor: tuple[str, ...], message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        day12.part1({"T": day12.Room(template, floor)}, expansions=0)
+
+
+def test_direct_workshop_validation() -> None:
+    start = day12.Room(("T",), (".",))
+    with pytest.raises(ValueError, match="Missing"):
+        day12.part1({})
+    with pytest.raises(ValueError, match="name"):
+        day12.part1({"T": start, "TT": start})
+    with pytest.raises(ValueError, match="sizes"):
+        day12.part2({"T": start, "X": day12.Room(("TT", "TT"), (".",))})
+
+
 def test_negative_expansions() -> None:
     rooms = day12.parse_input(read_input_lines(2026, 12, variant="sample"))
     with pytest.raises(ValueError, match="non-negative"):
@@ -82,8 +118,34 @@ def test_negative_expansions() -> None:
 _ROOM = 'Room "T":\n\nTTT\nTTT\nTTT\n\n#.#\n...\n#.#'
 
 
+def test_single_cell_room() -> None:
+    rooms = day12.parse_input(['Room "T":', "", "T", "", "."])
+    assert day12.part1(rooms) == 0
+
+
 def test_straight_crossing_at_full_depth() -> None:
     rooms = day12.parse_input([*_ROOM.splitlines()])
+    assert day12.part1(rooms) == 3**10 - 1
+
+
+def test_straight_row_bypasses_blocked_rooms(monkeypatch: pytest.MonkeyPatch) -> None:
+    template = ("TTT", "TtT", "TTT")
+    rooms = {
+        "T": day12.Room(template, ("#.#", "...", "#.#")),
+        "t": day12.Room(template, ("#.#", ".#.", "#.#")),
+    }
+
+    # Guard the full-depth test against expanding the workshop if the shortcut regresses.
+    pops = 0
+
+    def bounded_pop(queue: list[tuple[int, tuple[int, int]]]) -> tuple[int, tuple[int, int]]:
+        nonlocal pops
+        pops += 1
+        if pops > 1000:
+            pytest.fail("A straight crossing already attains the minimum possible distance")
+        return heappop(queue)
+
+    monkeypatch.setattr(day12, "heappop", bounded_pop)
     assert day12.part1(rooms) == 3**10 - 1
 
 

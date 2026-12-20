@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from heapq import heappop, heappush
+from heapq import heapify, heappop, heappush
 
 from utils.io import read_input_lines
 
@@ -35,9 +36,20 @@ def parse_input(lines: list[str]) -> dict[str, Room]:
         if name in rooms:
             raise ValueError(f"Duplicate room {name}")
 
-        room = Room(tuple(template.splitlines()), tuple(floor.splitlines()))
+        rooms[name] = Room(tuple(template.splitlines()), tuple(floor.splitlines()))
+    _validate_rooms(rooms)
+    return rooms
+
+
+def _validate_rooms(rooms: dict[str, Room]) -> None:
+    if "T" not in rooms:
+        raise ValueError("Missing starting room T")
+    start = rooms["T"]
+    for name, room in rooms.items():
+        if len(name) != 1 or name.isspace():
+            raise ValueError(f"Invalid room name: {name!r}")
         for grid in (room.recursive, room.mundane):
-            if any(len(row) != len(grid) for row in grid):
+            if not grid or any(len(row) != len(grid) for row in grid):
                 raise ValueError(f"Expected square diagrams for room {name}")
         tiles = room.mundane
         if set("".join(tiles)) - {"#", "."}:
@@ -45,18 +57,29 @@ def parse_input(lines: list[str]) -> dict[str, Room]:
         walls = (tiles[0], tiles[-1], *("".join(row[x] for row in tiles) for x in (0, -1)))
         if any(wall.count(".") != 1 for wall in walls):
             raise ValueError(f"Expected one opening per wall in room {name}")
-        rooms[name] = room
-
-    if "T" not in rooms:
-        raise ValueError("Missing starting room T")
-    start = rooms["T"]
-    for name, room in rooms.items():
         if len(room.recursive) != len(start.recursive) or len(room.mundane) != len(start.mundane):
             raise ValueError(f"Inconsistent diagram sizes in room {name}")
         unknown = set("".join(room.recursive)) - rooms.keys()
         if unknown:
             raise ValueError(f"Unknown room names in {name}: {sorted(unknown)}")
-    return rooms
+
+
+def _distances(graph: Graph, starts: Iterable[Point]) -> Iterator[tuple[Point, int]]:
+    """Yield each reachable point in order of distance from its nearest start."""
+
+    best = dict.fromkeys(starts, 0)
+    queue = [(0, start) for start in best]
+    heapify(queue)
+    while queue:
+        distance, point = heappop(queue)
+        if distance != best[point]:
+            continue
+        yield point, distance
+        for other, cost in graph[point].items():
+            candidate = distance + cost
+            if other not in best or candidate < best[other]:
+                best[other] = candidate
+                heappush(queue, (candidate, other))
 
 
 def _boundary_distances(graph: Graph, size: int) -> Graph:
@@ -66,19 +89,11 @@ def _boundary_distances(graph: Graph, size: int) -> Graph:
     boundary = {(x, y) for x, y in graph if x in edges or y in edges}
     result: Graph = {}
     for start in boundary:
-        queue = [(0, start)]
-        visited: set[Point] = set()
-        paths: dict[Point, int] = {}
-        while queue:
-            distance, point = heappop(queue)
-            if point in visited:
-                continue
-            visited.add(point)
-            if point != start and point in boundary:
-                paths[point] = distance
-            for other, cost in graph[point].items():
-                if other not in visited:
-                    heappush(queue, (distance + cost, other))
+        paths = {
+            point: distance
+            for point, distance in _distances(graph, [start])
+            if point != start and point in boundary
+        }
 
         # A dead end cannot help a crossing. Keep corners because they can
         # connect two neighbours even without a path through the interior.
@@ -87,7 +102,7 @@ def _boundary_distances(graph: Graph, size: int) -> Graph:
     return result
 
 
-def _assemble(grid: Grid, tiles: dict[str, Graph], width: int) -> Graph:
+def _join(grid: Grid, tiles: dict[str, Graph], width: int) -> Graph:
     """Join adjacent tiles at matching openings, paying one step per crossing."""
 
     graph: Graph = {}
@@ -102,13 +117,18 @@ def _assemble(grid: Grid, tiles: dict[str, Graph], width: int) -> Graph:
                     graph[point][left] = graph[left][point] = 1
                 if y == 0 and (above := (dx + x, dy - 1)) in graph:
                     graph[point][above] = graph[above][point] = 1
-    return _boundary_distances(graph, width * len(grid))
+    return graph
+
+
+def _assemble(grid: Grid, tiles: dict[str, Graph], width: int) -> Graph:
+    return _boundary_distances(_join(grid, tiles, width), width * len(grid))
 
 
 def part1(rooms: dict[str, Room], expansions: int = 8) -> int:
     if expansions < 0:
         raise ValueError("Expected a non-negative expansion count")
 
+    _validate_rooms(rooms)
     # Track which names actually occur at each depth, starting with T's template.
     start = rooms["T"]
     width = len(start.mundane)
@@ -137,11 +157,15 @@ def part1(rooms: dict[str, Room], expansions: int = 8) -> int:
             for name, tile in tiles.items()
             if (width - 1, y) in tile.get((0, y), {})
         }
-        if len(costs) != len(tiles):
+        if not costs:
             continue
         best = min(costs.values())
-        if best <= 2 * width - 1 and any(
-            all(costs[c] == best for name in templates for c in rooms[name].recursive[i])
+        # A straight row attains the horizontal distance alone, even if other rooms
+        # are blocked or have misaligned doors. Bent rows need the bound above.
+        if best > width - 1 and (len(costs) != len(tiles) or best > 2 * width - 1):
+            continue
+        if any(
+            all(costs.get(c) == best for name in templates for c in rooms[name].recursive[i])
             for i in range(len(start.recursive))
         ):
             return (best + 1) * (total_width // width) - 1
@@ -150,18 +174,13 @@ def part1(rooms: dict[str, Room], expansions: int = 8) -> int:
         tiles = {name: _assemble(rooms[name].recursive, tiles, width) for name in names}
         width *= len(start.recursive)
 
-    workshop = _assemble(start.recursive, tiles, width)
-    crossings = (
-        cost
-        for (x, _), paths in workshop.items()
-        if x == 0
-        for (u, _), cost in paths.items()
-        if u == right
-    )
-    answer = min(crossings, default=None)
-    if answer is None:
-        raise ValueError("No path crosses the workshop")
-    return answer
+    # The final workshop is never reused. Search once from every left entrance.
+    workshop = _join(start.recursive, tiles, width)
+    entrances = (point for point in workshop if point[0] == 0)
+    for (x, _), distance in _distances(workshop, entrances):
+        if x == right:
+            return distance
+    raise ValueError("No path crosses the workshop")
 
 
 def part2(rooms: dict[str, Room], expansions: int = 8) -> int:
