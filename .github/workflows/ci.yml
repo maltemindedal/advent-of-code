@@ -10,7 +10,7 @@ permissions:
     contents: read
 
 concurrency:
-    group: ci-${{ github.head_ref || github.run_id }}
+    group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
     cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -22,7 +22,7 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                # The "Protect Main" ruleset can require each "Python <version>" job by name: update its checks when this list changes.
+                # Update the required Python checks on main whenever the matrix changes.
                 python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
 
         env:
@@ -42,6 +42,7 @@ jobs:
             - name: Set up uv
               uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
               with:
+                  version: "0.14.0"
                   enable-cache: true
                   prune-cache: true
 
@@ -59,3 +60,7 @@ jobs:
 
             - name: Type-check
               run: uv run --no-sync ty check
+
+            - name: Check standalone sample output with the editable install
+              if: matrix.python-version == '3.15'
+              run: env -u PYTHONPATH .agents/skills/verify-advent-of-code/scripts/verify.sh days

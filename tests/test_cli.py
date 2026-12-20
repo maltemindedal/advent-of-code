@@ -52,11 +52,13 @@ class RunnableDay(Protocol):
     def run(self, variant: str | None = None) -> None: ...
 
 
+@pytest.mark.requirement(id="CLI-01")
 def test_every_day_has_pinned_output() -> None:
     # A day missing from the table would otherwise go untested here.
     assert sorted(EXPECTED_SAMPLE_OUTPUT) == find_days()
 
 
+@pytest.mark.requirement(id="CLI-01")
 @pytest.mark.parametrize(("year", "day"), sorted(EXPECTED_SAMPLE_OUTPUT))
 def test_run_prints_sample_answers(year: int, day: int, capsys: pytest.CaptureFixture[str]) -> None:
     module = cast(RunnableDay, load_day(year, day))

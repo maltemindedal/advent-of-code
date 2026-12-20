@@ -21,7 +21,7 @@ The solutions read no environment variables and no configuration files at runtim
 
 | Key | Value | Effect |
 | --- | --- | --- |
-| `build-system.requires` | `["hatchling"]` | Build backend for the editable install. |
+| `build-system.requires` | Exact Hatchling pin | Build backend for the editable install. The backend is resolved separately from `uv.lock`. |
 | `build-system.build-backend` | `"hatchling.build"` | Same. |
 | `tool.hatch.build.targets.wheel.packages` | `["src/utils"]` | `utils` is the only package in the built wheel, installed as top-level `utils`. Because it sits under `src/`, the editable install puts `src/` on `sys.path`, which is how day scripts import it. The year folders and `tests/` are not packaged. |
 
@@ -29,7 +29,7 @@ The solutions read no environment variables and no configuration files at runtim
 
 | Key | Value | Effect |
 | --- | --- | --- |
-| `package` | `true` | `uv sync` installs the project itself in editable mode, which puts the repository root on `sys.path`. |
+| `package` | `true` | `uv sync` installs the project itself in editable mode, which puts `src/` on `sys.path`. |
 
 No `required-version` is set, so uv does not enforce a minimum uv version.
 
@@ -48,8 +48,9 @@ The `ty` floor names the release this tree was last type-checked against. With `
 | Key | Value | Effect |
 | --- | --- | --- |
 | `strict` | `true` | Enables `strict_config`, `strict_markers`, `strict_xfail` and `strict_parametrization_ids`: config warnings, unregistered markers, unexpectedly passing `xfail` tests and duplicate parametrize IDs are errors. |
+| `markers` | `requirement(id)` | Connects stable contract IDs to executable tests. See [the command reference](cli.md#contract-checks). |
 | `filterwarnings` | `["error"]` | Every warning raised during a test fails it. |
-| `addopts` | `["--import-mode=importlib"]` | Each test file gets a module name derived from its path, so `tests/2025/test_01.py` and a future `tests/2026/test_01.py` can coexist. |
+| `addopts` | `["--import-mode=importlib"]` | Each test file gets a module name derived from its path, so `tests/2025/test_01.py` and `tests/2026/test_01.py` can coexist. |
 | `pythonpath` | `[".", "src"]` | Adds the repository root and `src/` to `sys.path`, so tests can import `tests._helpers` and `utils`. |
 | `testpaths` | `["tests"]` | A bare `pytest` collects only `tests/`. |
 
@@ -96,14 +97,14 @@ ruff 0.16 includes Markdown files when formatting and reformats their fenced `py
 | --- | --- |
 | Triggers | Pushes to `main`; every pull request. |
 | Token permissions | `contents: read`. Checkout runs with `persist-credentials: false`. |
-| Concurrency | Group `ci-<head ref or run id>`. A new push to a pull request cancels its previous run; pushes to `main` are never cancelled. |
+| Concurrency | Group by workflow, event and PR number or run ID. New commits cancel older runs of the same PR. Forks sharing a branch name and individual main pushes stay separate. |
 | Runner | `ubuntu-24.04`, 15-minute timeout per job. |
 | Matrix | Python `3.11`, `3.12`, `3.13`, `3.14`, `3.15`, with `fail-fast: false`. |
 | Environment | `UV_PYTHON` is set to the matrix Python, so uv uses the interpreter that `actions/setup-python` installed. |
-| Actions | `actions/checkout` v7.0.1, `actions/setup-python` v7.1.0, `astral-sh/setup-uv` v10.4.0 (uv cache enabled and pruned), each pinned by commit SHA. |
-| Steps | Install, test, lint, format check, type check: the CI column of the [command reference](cli.md#summary). |
+| Actions | `actions/checkout`, `actions/setup-python` and `astral-sh/setup-uv` (uv cache enabled and pruned), each pinned by commit SHA. |
+| Steps | Run the [common gate](cli.md#summary). One matrix job also runs the sample sweep with `PYTHONPATH` unset. |
 
-The uv version CI uses is not pinned. With no `version` input and no `required-version` in `pyproject.toml`, `setup-uv` installs the latest uv release (per the [setup-uv README](https://github.com/astral-sh/setup-uv), checked 2026-10-05).
+The [workflow](../../.github/workflows/ci.yml) pins uv separately from the setup action. Verify tool updates in a fresh environment. Local uv remains unconstrained. When changing the matrix, coordinate the [required checks on main](https://github.com/maltemindedal/advent-of-code/rules/30053941) with the job names, keeping the sample sweep on one supported interpreter. The ruleset requires a PR and up-to-date Python jobs from GitHub Actions (checked 2026-12-20).
 
 ## `.github/dependabot.yml`
 

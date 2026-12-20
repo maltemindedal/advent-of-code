@@ -142,6 +142,7 @@ def _naive_loops(board: list[str]) -> set[tuple[str, ...]]:
     return loops
 
 
+@pytest.mark.requirement(id="LOOP-01")
 def test_every_two_by_two_board_matches_the_perimeter_cycle() -> None:
     # A 2x2 board admits at most the perimeter cycle.
     for cells in product(".#|-F7LJ", repeat=4):
