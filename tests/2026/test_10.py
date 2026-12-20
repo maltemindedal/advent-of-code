@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import random
 from collections import deque
+from itertools import product
 from typing import Protocol, cast
 
 import pytest
@@ -182,6 +183,19 @@ def test_random_broadcast_regions_match_naive_search() -> None:
     assert solved >= 50
     assert grouped >= 20
     assert blocked >= 20
+
+
+def test_grouped_broadcasts_match_naive_search_on_short_corridors() -> None:
+    # Include two possible shelters in one compartment and conflicting goals in others.
+    for rooms in product(("@S", "S@", "@.S", "S.@", "S@S"), repeat=4):
+        rows: list[str] = ["#".join(rooms)]
+        expected = _naive_broadcasts(rows)
+        (region,) = day10.parse_input(rows)
+        if expected is None:
+            with pytest.raises(ValueError, match="No sequence of broadcast"):
+                day10.fewest_broadcasts(region)
+        else:
+            assert day10.fewest_broadcasts(region) == expected, rooms
 
 
 def test_broadcast_rejects_robots_sharing_a_compartment() -> None:
