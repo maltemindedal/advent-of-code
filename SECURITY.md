@@ -20,7 +20,7 @@ A vulnerability in a dependency such as `z3-solver`, `pytest`, `ruff` or `ty` be
 
 The [publisher's guidance](https://adventofcode.com/about) asks people to link to puzzles, avoid redistributing puzzle material and solve puzzles themselves (checked 2026-12-20). Keep agent work focused on tooling, review, tests and maintenance. Leave live participation and submissions to the owner.
 
-The committed `inputs/*/*.sample.txt` files are existing puzzle examples. Inline examples also need review, including `tests/2025/test_08.py`, `tests/2025/test_09.py`, `tests/2026/test_04.py` and `tests/2026/test_09.py`. TODO(verify) Confirm permission or another basis for continued distribution with the maintainer. The code license does not grant rights to third-party material.
+The committed `inputs/*/*.sample.txt` files are existing puzzle examples. Inline examples also need review, including `tests/2026/test_04.py` and `tests/2026/test_09.py`. TODO(verify) Confirm permission or another basis for continued distribution with the maintainer. The code license does not grant rights to third-party material.
 
 Before adding a copied example, record its source and permission in the PR. If unresolved, link to the puzzle and discuss an independently written fixture with the maintainer. Use synthetic data for new regression cases. Coordinate replacements and expected answers together. Never use personal input as a fixture.
 

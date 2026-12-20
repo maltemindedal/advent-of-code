@@ -2,9 +2,8 @@ from __future__ import annotations
 
 from typing import Protocol, cast
 
-from tests._helpers import PROJECT_ROOT, load_day
-
-SAMPLE_PATH = PROJECT_ROOT / "inputs" / "2025" / "07.sample.txt"
+from tests._helpers import load_day
+from utils.io import read_input_lines
 
 
 class Day07Module(Protocol):
@@ -17,7 +16,7 @@ day07 = cast(Day07Module, load_day(2025, 7))
 
 
 def test_sample_splits_match_description() -> None:
-    lines = SAMPLE_PATH.read_text(encoding="utf-8").splitlines()
+    lines = read_input_lines(2025, 7, variant="sample")
     assert day07.part1(lines) == 21
     assert day07.part2(lines) == 40
 
