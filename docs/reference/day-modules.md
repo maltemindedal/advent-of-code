@@ -110,8 +110,8 @@ Functions without a leading `_` beyond the entry points above. The tests call se
 | 6 | `parse_input_columns(lines) -> list[Problem]` | Parse problems whose numbers run top-to-bottom within columns. |
 | 7 | `count_splits(lines) -> int` | Count beam splits while traversing the manifold. |
 | 8 | `squared_euclidean(a, b) -> int`, `manhattan(a, b) -> int` | Squared Euclidean and Manhattan distance between two `Point3D`s. `part1` and `part2` use `squared_euclidean`. |
-| 8 | `connect_closest(points, pairs_to_connect, distance) -> CircuitResult` | Connect the closest pairs and return the circuit sizes. |
-| 8 | `last_connection_product(points, distance) -> int` | Return the X-coordinate product of the edge that finishes connectivity. |
+| 8 | `connect_closest(points, pairs_to_connect, distance) -> CircuitResult` | Stream pairs in input order and retain the closest requested pairs to compute circuit sizes. Ties use the two input indices. Selecting none or all skips distance calculations. |
+| 8 | `last_connection_product(points, distance) -> int` | Return the X-coordinate product of the edge that finishes connectivity. With the same index tie-break, this is the largest edge of the minimum spanning tree. Prim's algorithm keeps one candidate per remaining point. |
 | 9 | `largest_rectangle_two_corners(points) -> int` | Largest area using any two red tiles as opposite corners. |
 | 12 | `can_fit_region(shapes, region) -> bool` | Both `parse_input` and direct calls require valid shapes, positive dimensions and one nonnegative count per shape ID. Exact up to 220 cells and 14 pieces. Above either bound, the area and individual shape checks can accept impossible packings. See [the decision](../architecture/overview.md#day-12-decides-large-regions-by-area-and-bounds-only). |
 

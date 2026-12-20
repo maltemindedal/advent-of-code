@@ -146,6 +146,31 @@ def test_last_connection_product_matches_reference() -> None:
             ), points
 
 
+def test_connection_product_uses_the_largest_tree_edge_even_when_found_first() -> None:
+    points = [(1, 0, 0), (10, 0, 0), (11, 0, 0)]
+    # Starting at 1 crosses the long gap before the short edge between 10 and 11.
+    assert day08.part2(points) == 10
+
+
+def test_custom_distances_preserve_input_order_and_break_ties_by_index() -> None:
+    rng = random.Random(20250928)
+    points = [(x, 0, 0) for x in (2, 3, 5, 7, 11, 13)]
+    # Unique products identify the exact pair. Only the original argument order is defined.
+    weights: dict[tuple[Point3D, Point3D], int] = {}
+
+    def distance(a: Point3D, b: Point3D) -> int:
+        return weights[a, b]
+
+    for _ in range(100):
+        weights = {(a, b): rng.randrange(3) for i, a in enumerate(points) for b in points[i + 1 :]}
+        assert day08.last_connection_product(points, distance) == _ref_last_connection(
+            points, distance
+        )
+        pairs = rng.randrange(len(weights) + 1)
+        result = day08.connect_closest(points, pairs, distance)
+        assert sorted(result.sizes, reverse=True) == _ref_sizes(points, pairs, distance)
+
+
 def test_parts_match_reference_on_ties() -> None:
     for points in POINT_SETS:
         sizes = _ref_sizes(points, 1000, day08.squared_euclidean)
@@ -168,6 +193,16 @@ def test_lattice_part1_pinned(pairs: int, product: int) -> None:
 def test_lattice_part2_pinned() -> None:
     assert day08.part2(LATTICE) == 2
     assert day08.last_connection_product(LATTICE, day08.manhattan) == 2
+
+
+def test_selecting_no_pairs_or_all_pairs_needs_no_distances() -> None:
+    def unexpected_distance(_a: Point3D, _b: Point3D) -> int:
+        raise AssertionError("The pair selection is independent of distance")
+
+    points = [(1, 0, 0), (2, 0, 0), (3, 0, 0)]
+    assert day08.connect_closest(points, 0, unexpected_distance).sizes == [1, 1, 1]
+    assert day08.connect_closest(points, 3, unexpected_distance).sizes == [3]
+    assert day08.connect_closest(points, 1000, unexpected_distance).sizes == [3]
 
 
 def test_degenerate_inputs() -> None:
