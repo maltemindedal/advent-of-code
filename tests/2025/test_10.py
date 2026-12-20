@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import random
+from itertools import combinations
 from typing import Protocol, cast
 
 import pytest
@@ -29,6 +31,52 @@ def test_sample_parts() -> None:
     assert day10.part2(machines) == 33
 
 
+@pytest.mark.parametrize(
+    "line",
+    [
+        "junk [#] (0)",
+        "[#] [.] (0)",
+        "[#] (0) (1",
+        "[#] (0) {5",
+        "[#] (0) {1} {2}",
+        "[#] {1} (0)",
+        "[#] (0) junk",
+    ],
+)
+def test_malformed_machine_lines_are_rejected(line: str) -> None:
+    with pytest.raises(ValueError, match="Invalid machine definition"):
+        day10.parse_input([line])
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "[#] (0,) {1}",
+        "[##] (0,,1) {1,1}",
+        "[#] (0) {,2}",
+        "[##] (0) {1,,2}",
+        "[#] (0) {-1}",
+        "[#] (-1) {1}",
+    ],
+)
+def test_invalid_machine_numbers_are_rejected(line: str) -> None:
+    with pytest.raises(ValueError, match="nonnegative integers"):
+        day10.parse_input([line])
+
+
+def test_button_indices_must_be_unique_and_in_range() -> None:
+    with pytest.raises(ValueError, match="unique"):
+        day10.parse_input(["[#] (0,0)"])
+    with pytest.raises(ValueError, match="Button index exceeds"):
+        day10.parse_input(["[#] (2)"])
+
+
+def test_spacing_around_button_indices_and_targets_is_allowed() -> None:
+    machines = day10.parse_input(["", "  [##] ( 0, 1 ) (0) { 3, 2 }  "])
+    assert day10.part1(machines) == 1
+    assert day10.part2(machines) == 3
+
+
 def test_single_button_machine() -> None:
     machines = day10.parse_input(["[#] (0) {5}"])
     assert day10.part1(machines) == 1
@@ -37,6 +85,51 @@ def test_single_button_machine() -> None:
 def test_combo_button_shortcut() -> None:
     machines = day10.parse_input(["[##] (0) (1) (0,1) {1,1}"])
     assert day10.part1(machines) == 1
+
+
+def test_many_duplicate_buttons_only_need_one_press() -> None:
+    line = "[#] " + "(0) " * 100
+    assert day10.part1(day10.parse_input([line])) == 1
+
+
+def test_many_distinct_buttons_can_share_light_patterns() -> None:
+    wiring = " ".join(f"({a},{b})" for a, b in combinations(range(12), 2))
+    assert day10.part1(day10.parse_input([f"[####........] {wiring}"])) == 2
+    # Toggling pairs always leaves an even number of lights on.
+    with pytest.raises(ValueError, match="unreachable"):
+        day10.part1(day10.parse_input([f"[#...........] {wiring}"]))
+
+
+def _fewest_light_presses(buttons: list[tuple[int, ...]], target: set[int]) -> int | None:
+    # Pressing the same button twice cancels out. Try all subsets in size order.
+    for size in range(len(buttons) + 1):
+        for subset in combinations(buttons, size):
+            lights: set[int] = set()
+            for button in subset:
+                lights.symmetric_difference_update(button)
+            if lights == target:
+                return size
+    return None
+
+
+def test_part1_matches_exhaustive_button_subsets() -> None:
+    rng = random.Random(20250928)
+    for _ in range(100):
+        lights = range(rng.randint(1, 6))
+        buttons = [
+            tuple(i for i in lights if rng.choice((True, False))) for _ in range(rng.randint(1, 8))
+        ]
+        target = {i for i in lights if rng.choice((True, False))}
+        diagram = "".join("#" if i in target else "." for i in lights)
+        wiring = " ".join("(" + ",".join(map(str, button)) + ")" for button in buttons)
+        line = f"[{diagram}] {wiring}"
+        machines = day10.parse_input([line])
+        expected = _fewest_light_presses(buttons, target)
+        if expected is None:
+            with pytest.raises(ValueError, match="unreachable"):
+                day10.part1(machines)
+        else:
+            assert day10.part1(machines) == expected, line
 
 
 # Part 2 solves a small integer program per machine with z3. Machines without a solution do not
@@ -140,6 +233,11 @@ def test_part2_minimises_presses_rather_than_returning_any_solution() -> None:
 def test_part2_rejects_impossible_button_definitions() -> None:
     with pytest.raises(ValueError, match="Button index exceeds number of counters"):
         day10.part2(day10.parse_input(["[#] (3) {1}"]))
+    # The second light exists, but it has no corresponding joltage counter.
+    machines = day10.parse_input(["[.#] (1) {1}"])
+    assert day10.part1(machines) == 1
+    with pytest.raises(ValueError, match="Button index exceeds number of counters"):
+        day10.part2(machines)
     with pytest.raises(ValueError, match="No buttons affect any counters"):
         day10.part2(day10.parse_input(["[#] () {1}"]))
 

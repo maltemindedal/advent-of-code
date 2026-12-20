@@ -36,7 +36,7 @@ Names starting with `_` are internal helpers.
 | 7 | No `parse_input`. Both parts require exactly one `S` and only `.` or `^` elsewhere. Short rows are padded with `.`. | `(lines)` | `(lines)` |
 | 8 | `list[Point3D]` | `(points, pairs_to_connect=1000)` | `(points)` |
 | 9 | `list[Point]` | `(points)` | `(points)` counts whole tiles. The polygon sweep uses exact half-tile coordinates so large translations preserve the area. |
-| 10 | `list[Machine]` | `(machines)` | `(machines)`: solved with `utils.z3_helpers`. Infeasible machines contribute `INF`. Inconclusive checks raise `ValueError` |
+| 10 | `list[Machine]`. Each line contains a light diagram, one or more buttons and an optional target list. Indices and targets are nonnegative integers. Each index must refer to a light or counter. | `(machines)` searches reachable light patterns breadth-first for the fewest presses. An unreachable pattern raises `ValueError`. | `(machines)`: solved with `utils.z3_helpers`. Infeasible machines contribute `INF`. Inconclusive checks raise `ValueError` |
 | 11 | `Graph` (`dict[str, list[str]]`). Each nonblank line has one source name, a colon and zero or more target names. Duplicate sources raise `ValueError`. | `(graph, start="you", end="out")` | `(graph, start="svr", end="out", required=("dac", "fft"))`. Part 2 treats `required` as a set, which may include the endpoints. Both parts count in topological order without recursion. An unreachable end gives zero. Otherwise a cycle reachable from the start raises `ValueError`. |
 | 12 | `ParsedInput`. Shape IDs must be unique and consecutive starting at zero. Each grid must be rectangular, use only `.` and `#`, and contain at least one `#`. | `(parsed)` | `(parsed)`: returns the same value as `part1` |
 
