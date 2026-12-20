@@ -7,6 +7,7 @@ from typing import Protocol, cast
 import pytest
 
 from tests._helpers import load_day
+from utils.io import read_input_lines
 
 Point2D = tuple[int, int]
 
@@ -26,31 +27,19 @@ class Day09Module(Protocol):
 day09 = cast(Day09Module, load_day(2025, 9))
 
 
-SAMPLE_INPUT = [
-    "7,1",
-    "11,1",
-    "11,7",
-    "9,7",
-    "9,5",
-    "2,5",
-    "2,3",
-    "7,3",
-]
-
-
 def test_sample_max_area_two_corners() -> None:
-    points = day09.parse_input(SAMPLE_INPUT)
+    points = day09.parse_input(read_input_lines(2025, 9, variant="sample"))
     assert day09.part1(points) == 50
 
 
 def test_sample_green_limited_area() -> None:
-    points = day09.parse_input(SAMPLE_INPUT)
+    points = day09.parse_input(read_input_lines(2025, 9, variant="sample"))
     assert day09.part2(points) == 24
 
 
 @pytest.mark.parametrize(("dx", "dy"), [(2**52, 0), (0, -(2**53)), (10**100, -(10**100))])
 def test_large_translations_preserve_rectangle_areas(dx: int, dy: int) -> None:
-    points = day09.parse_input(SAMPLE_INPUT)
+    points = day09.parse_input(read_input_lines(2025, 9, variant="sample"))
     translated = [(x + dx, y + dy) for x, y in points]
     assert day09.part1(translated) == 50
     assert day09.part2(translated) == 24

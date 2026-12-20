@@ -36,7 +36,7 @@ interpreter. `all` stops if it fails.
 
 `days` runs `runpy.run_path('src/<year>/<DD>/main.py')['run']('sample')` in a new
 process per day and compares its stdout with that day's entry in
-`EXPECTED_SAMPLE_OUTPUT`. A day without an entry fails as `<unpinned>`.
+`EXPECTED_SAMPLE_OUTPUT`. A missing entry or an error loading the table fails the check even if the script prints nothing.
 
 `test` runs both sample-specific scripts on synthetic default inputs and checks the exact set of regular samples in the Git index. `all` always skips personal inputs without looking for them.
 Expect `real.skip` and `RESULT: PASS with SKIP (all)` on success.
@@ -50,7 +50,7 @@ For related steps you can set `VERIFY_ARTIFACTS` to a private path or
 `VERIFY_RUN` to reuse `/tmp/advent-of-code-verify/<run-id>/`. Existing
 permissions stay unchanged. Give concurrent runs separate directories.
 
-Each step leaves `<name>.cmd`, `.stdout`, `.stderr` and `.exit`.
+Each step leaves `<name>.cmd`, `.stdout`, `.stderr` and `.exit`. A failure to create a command record or save its exit status fails verification.
 Each day also gets `day-<year>-<DD>.expected` next to its
 stdout, so `diff` shows any mismatch. Quote the `RESULT:` line, the pytest
 summary and `N of M days match`.

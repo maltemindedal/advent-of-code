@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Protocol, cast
 
 from tests._helpers import load_day
+from utils.io import read_input_lines
 
 
 class ProblemLike(Protocol):
@@ -24,12 +25,7 @@ day06 = cast(Day06Module, load_day(2025, 6))
 
 
 def test_sample_grand_total_matches_description() -> None:
-    worksheet = [
-        "123 328  51 64 ",
-        " 45 64  387 23 ",
-        "  6 98  215 314",
-        "*   +   *   +  ",
-    ]
+    worksheet = read_input_lines(2025, 6, variant="sample")
 
     problems = day06.parse_input(worksheet)
     assert len(problems) == 4

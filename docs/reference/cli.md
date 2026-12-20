@@ -10,7 +10,7 @@ From a Git checkout with Bash and uv, run the [repository verifier](../../.agent
 .agents/skills/verify-advent-of-code/scripts/verify.sh all
 ```
 
-It runs the locked gate on the local interpreter and compares each day's sample stdout in a new process. Expect `RESULT: PASS with SKIP (all)` because personal inputs are excluded. Report any failures and skips. The printed evidence directory is private by default and survives cleanup.
+It runs the locked gate on the local interpreter and compares each day's sample stdout in a new process. A match requires a successful script exit, a successful lookup in `EXPECTED_SAMPLE_OUTPUT` and byte-for-byte equality. Expect `RESULT: PASS with SKIP (all)` because personal inputs are excluded. Report any failures and skips. The printed evidence directory is private by default and survives cleanup.
 
 ## Contract checks
 

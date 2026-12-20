@@ -17,10 +17,11 @@ fi
 # run <name> <cmd...>: records command, stdout, stderr and exit code under $ART/<name>.*
 run() {
   local name="$1"; shift
-  printf '%q ' "$@" > "$ART/$name.cmd"; echo >> "$ART/$name.cmd"
+  printf '%q ' "$@" > "$ART/$name.cmd" || return 1
+  echo >> "$ART/$name.cmd" || return 1
   "$@" > "$ART/$name.stdout" 2> "$ART/$name.stderr"
   local rc=$?
-  echo "$rc" > "$ART/$name.exit"
+  echo "$rc" > "$ART/$name.exit" || return 1
   echo "[$name] exit=$rc  ($ART/$name.*)"
   return "$rc"
 }
@@ -66,16 +67,23 @@ test_gate() {
 # Each day in its own process on its committed sample, compared byte for byte
 # with the pinned EXPECTED_SAMPLE_OUTPUT in tests/test_cli.py.
 days() {
-  local f y d name total=0 bad=0
+  local f y d name rc total=0 bad=0
   for f in src/[0-9][0-9][0-9][0-9]/[0-9][0-9]/main.py; do
     y="${f#src/}"; y="${y%%/*}"; d="${f#src/*/}"; d="${d%%/*}"; name="day-$y-$d"; total=$((total + 1))
     run "$name" uv run --no-sync python -c "import runpy; runpy.run_path('$f')['run']('sample')"
-    uv run --no-sync python -c "from tests.test_cli import EXPECTED_SAMPLE_OUTPUT as E; print(E.get(($y, ${d#0}), '<unpinned>'), end='')" > "$ART/$name.expected"
-    if [ "$(cat "$ART/$name.exit")" = 0 ] && cmp -s "$ART/$name.expected" "$ART/$name.stdout"; then
+    rc=$?
+    if ! uv run --no-sync python -c "from tests.test_cli import EXPECTED_SAMPLE_OUTPUT as E; print(E[$y, ${d#0}], end='')" > "$ART/$name.expected"; then
+      echo "  FAIL $y/$d could not load its pinned sample answers"
+    elif [ "$rc" -ne 0 ]; then
+      echo "  FAIL $y/$d (exit $rc; see $ART/$name.stderr)"
+    elif cmp -s "$ART/$name.expected" "$ART/$name.stdout"; then
       echo "  PASS $y/$d prints its pinned sample answers"
+      continue
     else
-      echo "  FAIL $y/$d (exit $(cat "$ART/$name.exit"); diff $ART/$name.expected $ART/$name.stdout)"; bad=$((bad + 1)); FAILED=1
+      echo "  FAIL $y/$d (diff $ART/$name.expected $ART/$name.stdout)"
     fi
+    bad=$((bad + 1))
+    FAILED=1
   done
   [ "$total" -gt 0 ] || { echo "  FAIL no day scripts found"; FAILED=1; }
   echo "  $((total - bad)) of $total days match"
@@ -83,7 +91,7 @@ days() {
 
 skip_real() {
   echo "  SKIP real: $1"
-  echo "$1" > "$ART/real.skip"
+  echo "$1" > "$ART/real.skip" || FAILED=1
   SKIPPED=1
 }
 
