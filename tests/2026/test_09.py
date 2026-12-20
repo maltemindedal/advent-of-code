@@ -223,6 +223,25 @@ def test_rejects_a_board_with_no_single_loop(board: list[str]) -> None:
         day09.close_loop(board)
 
 
+@pytest.mark.parametrize(
+    "board",
+    [
+        ["." * 9] * 9,
+        ["......#......"] * 6,
+        ["........", "..#.....", ".....#..", "........"],
+    ],
+)
+def test_impossible_boards_skip_loop_search(
+    board: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def unexpected_search(*_args: object) -> None:
+        pytest.fail("A disconnected or colour-imbalanced board cannot contain a spanning loop")
+
+    monkeypatch.setattr(day09, "_LoopSearch", unexpected_search)
+    with pytest.raises(ValueError, match="No single loop"):
+        day09.close_loop(board)
+
+
 def test_undamaged_board() -> None:
     board = day09.parse_input(["F-7", "|#|", "L-J"])
     assert day09.repair(board) == board

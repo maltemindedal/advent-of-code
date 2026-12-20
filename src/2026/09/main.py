@@ -122,6 +122,24 @@ def part1(board: list[str]) -> int:
     return print_time(repair(board))
 
 
+def _can_span(tiles: list[tuple[int, int]]) -> bool:
+    # Each step changes checkerboard colour. A cycle needs equally many of each.
+    if not tiles or 2 * sum((row + col) % 2 for row, col in tiles) != len(tiles):
+        return False
+
+    # Even with all trace shapes free, a loop cannot cross an obstruction.
+    remaining = set(tiles)
+    stack = [remaining.pop()]
+    while stack:
+        row, col = stack.pop()
+        for dr, dc in _DIRECTIONS:
+            neighbour = (row + dr, col + dc)
+            if neighbour in remaining:
+                remaining.remove(neighbour)
+                stack.append(neighbour)
+    return not remaining
+
+
 def close_loop(board: list[str]) -> list[str]:
     """Return the board with every trace filled in so that all of them form one closed loop.
 
@@ -129,7 +147,13 @@ def close_loop(board: list[str]) -> list[str]:
     """
 
     _validate_board(board)
-    loops = _LoopSearch(board).loops(limit=2)
+    tiles = [
+        (row, col)
+        for row, line in enumerate(board)
+        for col, tile in enumerate(line)
+        if tile != OBSTRUCTION
+    ]
+    loops = _LoopSearch(board, tiles).loops(limit=2) if _can_span(tiles) else []
     if not loops:
         raise ValueError("No single loop through every trace fits the board")
     if len(loops) > 1:
@@ -150,13 +174,8 @@ class _LoopSearch:
     (on, then off) at a trace already half-connected, and undo through the trail on a dead end.
     """
 
-    def __init__(self, board: list[str]) -> None:
-        self.tiles = [
-            (row, col)
-            for row, line in enumerate(board)
-            for col, tile in enumerate(line)
-            if tile != OBSTRUCTION
-        ]
+    def __init__(self, board: list[str], tiles: list[tuple[int, int]]) -> None:
+        self.tiles = tiles
         index = {tile: number for number, tile in enumerate(self.tiles)}
         self.height, self.width = len(board), len(board[0])
         # Each edge joins a tile to its neighbour to the east or south.
@@ -262,7 +281,7 @@ class _LoopSearch:
 
         found: list[list[str]] = []
         self.pending = list(range(len(self.tiles)))
-        if not self.tiles or not self.consistent or not self._propagate():
+        if not self.consistent or not self._propagate():
             return found
         branches: list[tuple[int, int, list[int]]] = []  # (trail mark, edge, values left)
         while True:
