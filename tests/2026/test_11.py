@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import random
+from collections import Counter
 from typing import Protocol, cast
 
 import pytest
@@ -10,6 +11,10 @@ from utils.io import read_input_lines
 
 
 class Day11Module(Protocol):
+    def Instruction(
+        self, operation: str, operand: int, condition: tuple[str, int] | None
+    ) -> object: ...
+
     def parse_input(self, lines: list[str]) -> list[object]: ...
 
     def part1(self, instructions: list[object], item: int = 2026) -> int: ...
@@ -57,6 +62,30 @@ def test_part2_matches_exhaustive_search() -> None:
         assert day11.part2(instructions, target) == expected
 
 
+def test_all_targets_match_direct_execution_near_thresholds() -> None:
+    rng = random.Random(20250928)
+    for _ in range(80):
+        lines: list[str] = []
+        for _ in range(6):
+            operand = rng.randint(-3, 3)
+            operation = rng.choice([f"acc + {operand}", f"{operand} - acc"])
+            comparison = rng.choice(["<", ">"])
+            lines.append(f"acc = {operation} if acc {comparison} {rng.randint(-3, 3)}")
+        program = day11.parse_input(lines)
+        # Reaching [-6, 6] requires a start within 6 + 6 * 3 of zero.
+        expected = Counter(day11.part1(program, start) for start in range(-24, 25))
+        for target in range(-6, 7):
+            assert day11.part2(program, target) == expected[target], (lines, target)
+
+
+def test_unique_suffix_preserves_an_earlier_fold() -> None:
+    program = day11.parse_input(
+        ["acc = 0 - acc if acc < 0", "acc = acc + 2", "acc = 14 - acc if acc > 6"]
+    )
+    # Both -5 and 5 reach 7. The final reflection fixes 7, so it only counts once.
+    assert day11.part2(program, target=7) == 2
+
+
 def test_conditions_use_the_current_accumulator() -> None:
     instructions = day11.parse_input(
         ["acc = acc + -3", "acc = -10 - acc if acc < 0", "acc = acc + 5 if acc > -10"]
@@ -83,6 +112,17 @@ def test_equality_skips_both_operations() -> None:
 def test_invalid_instruction(line: str) -> None:
     with pytest.raises(ValueError, match="Invalid accumulator instruction"):
         day11.parse_input([line])
+
+
+def test_direct_instruction_rejects_unknown_operation() -> None:
+    with pytest.raises(ValueError, match="operation"):
+        day11.Instruction("multiply", 3, None)
+
+
+@pytest.mark.parametrize("comparison", ["=", "<=", ">=", ""])
+def test_direct_instruction_rejects_unknown_comparison(comparison: str) -> None:
+    with pytest.raises(ValueError, match="comparison"):
+        day11.Instruction("add", 3, (comparison, 2))
 
 
 def test_empty_program() -> None:
