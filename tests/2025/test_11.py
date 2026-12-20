@@ -46,6 +46,25 @@ def test_sample_paths_part2_required_nodes() -> None:
     assert day11.part2(graph) == 2
 
 
+@pytest.mark.parametrize(
+    ("lines", "message"),
+    [
+        (["svr: a", " svr : b"], "Duplicate source"),
+        (["a b: out"], "source device"),
+        ([": out"], "source device"),
+        (["a: b: out"], "separator"),
+        (["a out"], "separator"),
+    ],
+)
+def test_rejects_ambiguous_connections(lines: list[str], message: str) -> None:
+    with pytest.raises(ValueError, match=message):
+        day11.parse_input(lines)
+
+
+def test_empty_target_lists_and_blank_lines_are_allowed() -> None:
+    assert day11.parse_input([" a : b  c ", "", "b:"]) == {"a": ["b", "c"], "b": []}
+
+
 def test_unreachable_output() -> None:
     graph = day11.parse_input(
         [

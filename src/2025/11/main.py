@@ -26,16 +26,17 @@ def parse_input(lines: Iterable[str]) -> Graph:
         line = raw.strip()
         if not line:
             continue
-        if ":" not in line:
-            raise ValueError(f"Missing ':' separator in line: {line}")
+        if line.count(":") != 1:
+            raise ValueError(f"Expected exactly one ':' separator in line: {line}")
 
         src_part, targets_part = line.split(":", 1)
         src = src_part.strip()
-        if not src:
-            raise ValueError(f"Missing source device in line: {line}")
+        if len(src.split()) != 1:
+            raise ValueError(f"Expected one source device in line: {line}")
+        if src in graph:
+            raise ValueError(f"Duplicate source device: {src}")
 
-        targets = [t for t in targets_part.strip().split() if t]
-        graph[src] = targets
+        graph[src] = targets_part.split()
 
     return graph
 
