@@ -60,6 +60,18 @@ def test_unreachable_output() -> None:
     assert day11.part2(graph) == 0
 
 
+def _enumerate_paths(graph: Graph, start: str, end: str) -> list[list[str]]:
+    paths = [[start]]
+    complete: list[list[str]] = []
+    while paths:
+        path = paths.pop()
+        if path[-1] == end:
+            complete.append(path)
+        else:
+            paths.extend([*path, nxt] for nxt in graph.get(path[-1], []))
+    return complete
+
+
 def test_paths_match_enumeration_on_small_dags() -> None:
     rng = random.Random(20250928)
     middle = ["a", "dac", "b", "fft", "c"]
@@ -70,18 +82,33 @@ def test_paths_match_enumeration_on_small_dags() -> None:
             node: [other for other in nodes[i + 1 :] if rng.random() < 0.5]
             for i, node in enumerate(nodes)
         }
-        paths = [["svr"]]
-        complete: list[list[str]] = []
-        while paths:
-            path = paths.pop()
-            if path[-1] == "out":
-                complete.append(path)
-            else:
-                paths.extend([*path, nxt] for nxt in graph[path[-1]])
+        complete = _enumerate_paths(graph, "svr", "out")
 
         assert day11.part1(graph, start="svr") == len(complete)
         assert day11.part2(graph, required=()) == len(complete)
         assert day11.part2(graph) == sum("dac" in p and "fft" in p for p in complete)
+
+
+def test_required_devices_match_enumeration_with_custom_endpoints() -> None:
+    rng = random.Random(20250928)
+    nodes = ["a", "b", "c", "d", "e", "f"]
+    for _ in range(100):
+        graph = {
+            node: [other for other in nodes[i + 1 :] if rng.random() < 0.5]
+            for i, node in enumerate(nodes)
+        }
+        start = rng.choice(nodes[:2])
+        end = rng.choice(nodes[1:])
+        paths = _enumerate_paths(graph, start, end)
+        for size in range(len(nodes) + 1):
+            required = tuple(rng.sample(nodes, size))
+            expected = sum(set(required).issubset(path) for path in paths)
+            assert day11.part2(graph, start, end, required) == expected, (
+                graph,
+                start,
+                end,
+                required,
+            )
 
 
 def test_deep_chain_counts_paths_and_rejects_a_back_edge() -> None:
