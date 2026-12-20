@@ -19,17 +19,19 @@ def _prepare_grid(lines: list[str]) -> tuple[list[str], tuple[int, int]]:
     width = max(len(line) for line in lines)
     grid = [line.ljust(width, ".") for line in lines]
 
-    start_row = start_col = None
+    start = None
     for r, row in enumerate(grid):
+        if unknown := set(row) - {".", "^", "S"}:
+            raise ValueError(f"Unknown cells in row {r + 1}: {sorted(unknown)}")
         if "S" in row:
-            start_row = r
-            start_col = row.index("S")
-            break
+            if start is not None or row.count("S") > 1:
+                raise ValueError("Multiple start positions 'S' found in the diagram.")
+            start = (r, row.index("S"))
 
-    if start_row is None or start_col is None:
+    if start is None:
         raise ValueError("No start position 'S' found in the diagram.")
 
-    return grid, (start_row, start_col)
+    return grid, start
 
 
 def count_splits(lines: list[str]) -> int:
