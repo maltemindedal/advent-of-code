@@ -66,6 +66,19 @@ def test_part2_shift_matches_a_later_start() -> None:
     assert day08.part1(later) == _naive_extend("abcde", 3067)[3059:3067]
 
 
+@pytest.mark.parametrize("index", [-1, -4])
+def test_negative_indices_cannot_wrap_around_the_seed(index: int) -> None:
+    with pytest.raises(ValueError, match="index"):
+        day08.letter_at("abc", index)
+
+
+def test_negative_shift_may_reach_the_first_letter_but_cannot_pass_it() -> None:
+    parameters = day08.parse_input(["Seed: xyz", "Password start: 2", "Password length: 3"])
+    assert day08.part2(parameters, shift=-1) == "xyz"
+    with pytest.raises(ValueError, match="index"):
+        day08.part2(parameters, shift=-2)
+
+
 def test_one_letter_seed_runs_out_at_step_2() -> None:
     # Step 1 doubles the letter; step 2 needs letters 2 and 3, and only 2 exist.
     assert day08.letter_at("a", 1) == "a"

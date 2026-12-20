@@ -30,6 +30,22 @@ def test_rejects_non_integer_line() -> None:
         day01.parse_input(["12", "x7"])
 
 
+@pytest.mark.parametrize("top", [0, -1, -4])
+def test_both_rankings_require_a_positive_top(top: int) -> None:
+    ids = [2, 2, 2, 3, 3, 4]
+    with pytest.raises(ValueError, match="top must be positive"):
+        day01.part1(ids, top)
+    with pytest.raises(ValueError, match="top must be positive"):
+        day01.part2(ids, top)
+
+
+def test_one_rank_and_all_ranks_are_valid() -> None:
+    ids = [2, 2, 2, 3, 3, 4]
+    assert day01.part1(ids, 1) == 2
+    assert day01.part2(ids, 1) == 4
+    assert day01.part1(ids, 3) == day01.part2(ids, 3) == 24
+
+
 def test_rejects_tie_for_last_place() -> None:
     with pytest.raises(ValueError, match="tie for place 3"):
         day01.part1([1, 1, 2, 2, 3, 4])

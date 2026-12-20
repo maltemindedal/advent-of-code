@@ -53,6 +53,9 @@ def letter_at(seed: str, index: int) -> str:
     at `2n - 2 - k`, much earlier in the string. Follow copies back until one lands in the seed.
     """
 
+    if index < 0:
+        raise ValueError("Letter index cannot be negative")
+
     while index >= len(seed):
         offset = index - len(seed)
         done = (isqrt(8 * offset + 1) - 1) // 2  # steps completed before the one that wrote index
