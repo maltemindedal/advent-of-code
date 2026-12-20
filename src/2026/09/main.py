@@ -28,7 +28,12 @@ def parse_input(lines: list[str]) -> list[str]:
     """Return the rows of the mainboard sketch."""
 
     rows = [line.strip() for line in lines if line.strip()]
-    if not rows:
+    _validate_board(rows)
+    return rows
+
+
+def _validate_board(rows: list[str]) -> None:
+    if not rows or not rows[0]:
         raise ValueError("Expected a mainboard sketch, got an empty input")
     width = len(rows[0])
     allowed = {OBSTRUCTION, DAMAGED, *SHAPES}
@@ -37,7 +42,6 @@ def parse_input(lines: list[str]) -> list[str]:
             raise ValueError(f"Row {number} has {len(row)} tiles; expected {width}")
         if unknown := sorted(set(row) - allowed):
             raise ValueError(f"Row {number} has unknown tiles {unknown}; expected only '#.|-F7LJ'")
-    return rows
 
 
 def repair(board: list[str]) -> list[str]:
@@ -50,6 +54,7 @@ def repair(board: list[str]) -> list[str]:
     and following its consequences) settles tiles of the larger example that its answer leaves out.
     """
 
+    _validate_board(board)
     height, width = len(board), len(board[0])
     options = {
         (row, col): set(SHAPES) if tile == DAMAGED else {tile}
@@ -102,6 +107,7 @@ def _known(shapes: set[str] | None) -> str:
 def print_time(board: list[str]) -> int:
     """Return the microseconds to print the known traces of `board` (without deducing any)."""
 
+    _validate_board(board)
     return sum(
         PRINT_TIMES[tile] * (1 + row + 1000 * col)
         for row, line in enumerate(board)
@@ -122,6 +128,7 @@ def close_loop(board: list[str]) -> list[str]:
     Raises `ValueError` when no loop fits the board or when more than one does.
     """
 
+    _validate_board(board)
     loops = _LoopSearch(board).loops(limit=2)
     if not loops:
         raise ValueError("No single loop through every trace fits the board")

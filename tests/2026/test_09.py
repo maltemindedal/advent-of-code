@@ -217,6 +217,29 @@ def test_undamaged_board() -> None:
     assert day09.part1(board) == 50104
 
 
+@pytest.mark.parametrize(
+    ("board", "message"),
+    [
+        ([], "empty input"),
+        ([""], "empty input"),
+        (["..", "..#"], "Row 2 has 3 tiles"),
+        (["...", ".."], "Row 2 has 2 tiles"),
+        (["?.", ".."], "unknown tiles"),
+    ],
+)
+def test_direct_calls_reject_malformed_boards(board: list[str], message: str) -> None:
+    for solve in (day09.repair, day09.print_time, day09.close_loop, day09.part1, day09.part2):
+        with pytest.raises(ValueError, match=message):
+            solve(board)
+
+
+def test_only_the_parser_strips_whitespace_and_skips_blank_lines() -> None:
+    lines = [" .. ", "", ".."]
+    assert day09.parse_input(lines) == ["..", ".."]
+    with pytest.raises(ValueError, match="unknown tiles"):
+        day09.close_loop(lines)
+
+
 def test_position_factor() -> None:
     # A J in the bottom-right corner of a board 26 tiles tall and 3 wide.
     board = ["###"] * 25 + ["##J"]
