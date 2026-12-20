@@ -50,6 +50,13 @@ def _pad_lines(lines: list[str]) -> list[str]:
     return [line.ljust(width) for line in lines]
 
 
+def _parse_operator(row: str, start: int, end: int) -> str:
+    op = row[start:end].strip(" ")
+    if op not in {"+", "*"}:
+        raise ValueError(f"Expected one operator ('+' or '*') for columns {start}-{end}")
+    return op
+
+
 def parse_input(lines: list[str]) -> list[Problem]:
     """Parse row-oriented problems from the input lines.
 
@@ -77,11 +84,7 @@ def parse_input(lines: list[str]) -> list[Problem]:
                 raise ValueError(f"Missing operand in row {idx} for columns {start}-{end}")
             numbers.append(int(chunk))
 
-        op_slice = padded[-1][start:end]
-        op_chars = [ch for ch in op_slice if ch in {"+", "*"}]
-        if not op_chars:
-            raise ValueError(f"Missing operator for columns {start}-{end}")
-        op = op_chars[0]
+        op = _parse_operator(padded[-1], start, end)
         problems.append(Problem(numbers, op))
 
     return problems
@@ -113,11 +116,7 @@ def parse_input_columns(lines: list[str]) -> list[Problem]:
                 raise ValueError(f"Missing digits in column {c} for columns {start}-{end}")
             numbers.append(int(digits))
 
-        op_slice = padded[-1][start:end]
-        op_chars = [ch for ch in op_slice if ch in {"+", "*"}]
-        if not op_chars:
-            raise ValueError(f"Missing operator for columns {start}-{end}")
-        op = op_chars[0]
+        op = _parse_operator(padded[-1], start, end)
 
         # Read each problem from right to left.
         problems.append(Problem(list(reversed(numbers)), op))

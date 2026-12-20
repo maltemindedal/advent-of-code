@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Protocol, cast
 
+import pytest
+
 from tests._helpers import load_day
 from utils.io import read_input_lines
 
@@ -31,6 +33,15 @@ def test_sample_grand_total_matches_description() -> None:
     assert len(problems) == 4
     assert day06.part1(problems) == 4_277_556
     assert day06.part2(worksheet) == 3_263_827
+
+
+@pytest.mark.parametrize("operators", ["+*", "**", "+x", "x+", "  "])
+def test_each_problem_requires_one_operator_in_both_reading_orders(operators: str) -> None:
+    lines = ["12", "34", operators]
+    with pytest.raises(ValueError, match="operator"):
+        day06.parse_input(lines)
+    with pytest.raises(ValueError, match="operator"):
+        day06.parse_input_columns(lines)
 
 
 def test_parser_handles_extra_spacing_between_problems() -> None:

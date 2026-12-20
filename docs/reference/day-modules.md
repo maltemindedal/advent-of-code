@@ -27,13 +27,13 @@ Names starting with `_` are internal helpers.
 
 | Day | `parse_input` returns | `part1` | `part2` |
 | --- | --- | --- | --- |
-| 1 | `list[Rotation]` | `(rotations, start=50)` | `(rotations, start=50)` |
+| 1 | `list[Rotation]` (each rotation is `L` or `R` followed by an unsigned decimal click count) | `(rotations, start=50)` | `(rotations, start=50)` |
 | 2 | `list[IdRange]` | `(ranges)` | `(ranges)` |
 | 3 | `list[str]` | `(banks)` | `(banks)` |
 | 4 | `list[str]` (rows containing only `@` and `.`, with equal widths) | `(grid)` | `(grid)` |
 | 5 | `tuple[list[IdRange], list[int]]` | `(ranges, available_ids)` | `(ranges, available_ids=None)`: `available_ids` does not affect the result |
-| 6 | `list[Problem]` | `(problems)` | `(lines)`: takes the raw input lines and parses them with `parse_input_columns` |
-| 7 | (no `parse_input`) | `(lines)` | `(lines)` |
+| 6 | `list[Problem]` (both reading orders require exactly one `+` or `*` per problem) | `(problems)` | `(lines)`: takes the raw input lines and parses them with `parse_input_columns` |
+| 7 | No `parse_input`. Both parts require exactly one `S` and only `.` or `^` elsewhere. Short rows are padded with `.`. | `(lines)` | `(lines)` |
 | 8 | `list[Point3D]` | `(points, pairs_to_connect=1000)` | `(points)` |
 | 9 | `list[Point]` | `(points)` | `(points)` counts whole tiles. The polygon sweep uses exact half-tile coordinates so large translations preserve the area. |
 | 10 | `list[Machine]` | `(machines)` | `(machines)`: solved with `utils.z3_helpers`. Infeasible machines contribute `INF`. Inconclusive checks raise `ValueError` |
