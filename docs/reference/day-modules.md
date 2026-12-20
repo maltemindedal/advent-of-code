@@ -65,7 +65,7 @@ What `run("sample")` prints for each day, as pinned in `tests/test_cli.py`:
 
 | Day | `parse_input` returns | `part1` | `part2` |
 | --- | --- | --- | --- |
-| 1 | `list[int]` | `(ids, top=3)`: product of the `top` most common IDs; raises `ValueError` on a tie for place `top` | `(ids, top=3)`: product of the `top` least common IDs; raises `ValueError` on a tie for place `top` |
+| 1 | `list[int]` | `(ids, top=3)` multiplies the most common IDs. Both parts raise `ValueError` if `top` is below 1, exceeds the distinct ID count or splits a tie. | `(ids, top=3)` multiplies the least common IDs. |
 | 2 | `str` (the program; raises `ValueError` on a colour outside `roygbv` or an empty input) | `(program)`: total distance from a red waypoint to the next waypoint of each colour in turn | `(program)`: total distance when each move greedily uses the remaining colour that travels furthest |
 | 3 | `list[frozenset[int]]` (the tree columns in each row; raises `ValueError` on a cell other than `#` or `.`, ragged rows or an empty input) | `(trees)`: number of grid-aligned squares with a tree at all four corners | `(trees)`: number of squares at any rotation with a tree at all four corners |
 | 4 | `list[str]` (the barcodes; raises `ValueError` on a character outside `roygbv?` or an empty input) | `(barcodes)`: sum of the fewest instructions that reprint each barcode | `(barcodes)`: fewest instructions that reprint all the lines joined as one barcode |

@@ -26,6 +26,8 @@ def parse_input(lines: list[str]) -> list[int]:
 def _product_of_ranked(ids: list[int], top: int, *, least: bool) -> int:
     """Multiply the ``top`` most (or least) common IDs, rejecting a tie at the cut."""
 
+    if top < 1:
+        raise ValueError(f"top must be positive, got {top}")
     ranked = sorted(Counter(ids).items(), key=lambda item: item[1], reverse=not least)
     if len(ranked) < top:
         raise ValueError(f"Need at least {top} distinct IDs, got {len(ranked)}")
