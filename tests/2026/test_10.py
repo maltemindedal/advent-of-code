@@ -198,6 +198,24 @@ def test_grouped_broadcasts_match_naive_search_on_short_corridors() -> None:
             assert day10.fewest_broadcasts(region) == expected, rooms
 
 
+@pytest.mark.parametrize(("line", "expected_groups"), [("@#S#@S#@S#@S", 0), ("@S#S@#@S#@S#@S", 1)])
+def test_broadcast_stops_at_first_impossible_group(
+    line: str, expected_groups: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls = 0
+
+    def impossible_group(_compartments: object) -> dict[tuple[int, ...], int]:
+        nonlocal calls
+        calls += 1
+        return {}
+
+    monkeypatch.setattr(day10, "_instructions_left", impossible_group)
+    (region,) = day10.parse_input([line])
+    with pytest.raises(ValueError, match="No sequence of broadcast"):
+        day10.fewest_broadcasts(region)
+    assert calls == expected_groups
+
+
 def test_broadcast_rejects_robots_sharing_a_compartment() -> None:
     (region,) = day10.parse_input(["#@.@#", "#S.S#"])
     with pytest.raises(ValueError, match="share a compartment"):

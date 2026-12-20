@@ -197,28 +197,33 @@ def _compartments(region: Region) -> list[_Compartment]:
     return compartments
 
 
+def _reverse_moves(moves: tuple[int, ...]) -> list[list[int]]:
+    before: list[list[int]] = [[] for _ in moves]
+    for cell, after in enumerate(moves):
+        before[after].append(cell)
+    return before
+
+
 def _instructions_left(compartments: list[_Compartment]) -> dict[tuple[int, ...], int]:
     """Return, for every joint position of these robots, the fewest broadcasts that shelter all
     of them (positions that cannot be sheltered are left out)."""
 
-    states = list(product(*(range(len(compartment.moves[0])) for compartment in compartments)))
-    before: dict[tuple[int, ...], list[tuple[int, ...]]] = {state: [] for state in states}
-    for state in states:
-        for instruction in range(len(_STEPS)):
-            after = tuple(
-                compartment.moves[instruction][cell]
-                for compartment, cell in zip(compartments, state, strict=True)
-            )
-            before[after].append(state)
+    # Only combine predecessors for the same instruction, including robots stopped by walls.
+    reverse = [
+        [_reverse_moves(compartment.moves[instruction]) for compartment in compartments]
+        for instruction in range(len(_STEPS))
+    ]
     sheltered = product(*(sorted(compartment.shelters) for compartment in compartments))
     left = dict.fromkeys(sheltered, 0)
     queue = deque(left)
     while queue:
         state = queue.popleft()
-        for earlier in before[state]:
-            if earlier not in left:
-                left[earlier] = left[state] + 1
-                queue.append(earlier)
+        for moves in reverse:
+            origins = (before[cell] for before, cell in zip(moves, state, strict=True))
+            for earlier in product(*origins):
+                if earlier not in left:
+                    left[earlier] = left[state] + 1
+                    queue.append(earlier)
     return left
 
 
@@ -233,10 +238,21 @@ def fewest_broadcasts(region: Region) -> int:
     """
 
     compartments = _compartments(region)
+    no_sequence = "No sequence of broadcast instructions shelters every robot at once"
+    if any(not compartment.shelters for compartment in compartments):
+        raise ValueError(no_sequence)
+
+    start = tuple(compartment.start for compartment in compartments)
+    first_estimate = 0
     groups: list[tuple[tuple[int, ...], dict[tuple[int, ...], int]]] = []
     if len(compartments) > _GROUP_SIZE:
         for group in combinations(range(len(compartments)), _GROUP_SIZE):
-            groups.append((group, _instructions_left([compartments[robot] for robot in group])))
+            distances = _instructions_left([compartments[robot] for robot in group])
+            steps = distances.get(tuple(start[robot] for robot in group))
+            if steps is None:
+                raise ValueError(no_sequence)
+            first_estimate = max(first_estimate, steps)
+            groups.append((group, distances))
 
     def estimate(state: tuple[int, ...]) -> int | None:
         best = 0
@@ -247,10 +263,6 @@ def fewest_broadcasts(region: Region) -> int:
             best = max(best, steps)
         return best
 
-    start = tuple(compartment.start for compartment in compartments)
-    first_estimate = estimate(start)
-    if first_estimate is None:
-        raise ValueError("No sequence of broadcast instructions shelters every robot at once")
     best_known = {start: 0}
     heap = [(first_estimate, 0, start)]
     while heap:
@@ -274,7 +286,7 @@ def fewest_broadcasts(region: Region) -> int:
                 continue
             best_known[after] = sent + 1
             heapq.heappush(heap, (sent + 1 + left, sent + 1, after))
-    raise ValueError("No sequence of broadcast instructions shelters every robot at once")
+    raise ValueError(no_sequence)
 
 
 def part2(regions: list[Region]) -> int:
