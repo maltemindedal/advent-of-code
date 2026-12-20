@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Iterable
+from graphlib import CycleError, TopologicalSorter
 
 from utils.io import read_input_lines
 
@@ -52,76 +53,26 @@ def _collect_reachable(graph: Graph, start: str) -> set[str]:
     return reachable
 
 
-def _check_for_cycles(graph: Graph, start: str, reachable: set[str]) -> None:
-    visited: set[str] = set()
-    stack: set[str] = set()
-
-    def dfs(node: str) -> None:
-        stack.add(node)
-        for nxt in graph.get(node, []):
-            if nxt not in reachable:
-                continue
-            if nxt in stack:
-                raise ValueError("Cycle detected in graph reachable from start")
-            if nxt not in visited:
-                dfs(nxt)
-        stack.remove(node)
-        visited.add(node)
-
-    dfs(start)
-
-
-def _count_paths_dfs(graph: Graph, start: str, end: str, reachable: set[str]) -> int:
-    memo: dict[str, int] = {}
-    active: set[str] = set()
-
-    def dfs(node: str) -> int:
-        if node == end:
-            return 1
-        if node in memo:
-            return memo[node]
-
-        active.add(node)
-        total = 0
-        for nxt in graph.get(node, []):
-            if nxt not in reachable:
-                continue
-            if nxt in active:
-                raise ValueError("Cycle detected while counting paths")
-            total += dfs(nxt)
-        active.remove(node)
-        memo[node] = total
-        return total
-
-    return dfs(start)
-
-
-def _topo_order(graph: Graph, start: str, reachable: set[str]) -> list[str]:
-    order: list[str] = []
-    seen: set[str] = set()
-
-    def dfs(node: str) -> None:
-        seen.add(node)
-        for nxt in graph.get(node, []):
-            if nxt in reachable and nxt not in seen:
-                dfs(nxt)
-        order.append(node)
-
-    dfs(start)
-    order.reverse()
-    return order
-
-
-def _count_paths_with_required_dag(
-    graph: Graph, start: str, end: str, reachable: set[str], required: tuple[str, ...]
-) -> int:
-    if not required:
-        return _count_paths_dfs(graph, start, end, reachable)
-
-    if end not in reachable or any(r not in reachable for r in required):
+def _count_paths(graph: Graph, start: str, end: str, required: tuple[str, ...]) -> int:
+    reachable = _collect_reachable(graph, start)
+    if end not in reachable:
         return 0
 
-    order = _topo_order(graph, start, reachable)
+    # Only reachable cycles matter. Each device must follow all its predecessors.
+    sorter: TopologicalSorter[str] = TopologicalSorter()
+    sorter.add(start)
+    for node in reachable:
+        for nxt in graph.get(node, []):
+            sorter.add(nxt, node)
+    try:
+        order = tuple(sorter.static_order())
+    except CycleError as exc:
+        raise ValueError("Cycle detected in graph reachable from start") from exc
+
+    if any(r not in reachable for r in required):
+        return 0
+
+    # With no required devices there is just one count per node.
     k = len(required)
     all_mask = (1 << k) - 1
     req_bits = {name: 1 << i for i, name in enumerate(required)}
@@ -136,8 +87,6 @@ def _count_paths_with_required_dag(
     for node in order:
         node_state = dp[node]
         for nxt in graph.get(node, []):
-            if nxt not in reachable:
-                continue
             nxt_bit = bit_for(nxt)
             nxt_state = dp[nxt]
             for mask, count in enumerate(node_state):
@@ -145,18 +94,13 @@ def _count_paths_with_required_dag(
                     continue
                 nxt_state[mask | nxt_bit] += count
 
-    end_state = dp[end]
-    return sum(count for mask, count in enumerate(end_state) if mask & all_mask == all_mask)
+    return dp[end][all_mask]
 
 
 def part1(graph: Graph, start: str = START_PART1, end: str = END) -> int:
-    """Count distinct paths from ``start`` to ``end`` in a DAG using DFS with memoization."""
+    """Count distinct paths from ``start`` to ``end`` in a DAG."""
 
-    reachable = _collect_reachable(graph, start)
-    if end not in reachable:
-        return 0
-    _check_for_cycles(graph, start, reachable)
-    return _count_paths_dfs(graph, start, end, reachable)
+    return _count_paths(graph, start, end, ())
 
 
 def part2(
@@ -171,11 +115,7 @@ def part2(
     avoiding the need for a general-purpose solver.
     """
 
-    reachable = _collect_reachable(graph, start)
-    if end not in reachable:
-        return 0
-    _check_for_cycles(graph, start, reachable)
-    return _count_paths_with_required_dag(graph, start, end, reachable, required)
+    return _count_paths(graph, start, end, required)
 
 
 def run(variant: str | None = None) -> None:
