@@ -84,6 +84,22 @@ def test_paths_match_enumeration_on_small_dags() -> None:
         assert day11.part2(graph) == sum("dac" in p and "fft" in p for p in complete)
 
 
+def test_deep_chain_counts_paths_and_rejects_a_back_edge() -> None:
+    graph = {f"n{i}": [f"n{i + 1}"] for i in range(2000)}
+    graph.update({"svr": ["dac"], "dac": ["n0"], "n2000": ["fft"], "fft": ["out"]})
+    assert day11.part1(graph, start="svr") == 1
+    assert day11.part2(graph) == 1
+    graph["n2000"].append("n0")
+    with pytest.raises(ValueError, match="Cycle detected"):
+        day11.part2(graph)
+
+
+def test_disconnected_cycle_does_not_affect_paths() -> None:
+    graph = {"you": ["out"], "loop": ["loop"]}
+    assert day11.part1(graph) == 1
+    assert day11.part2(graph, start="loop") == 0
+
+
 def test_cycle_detection() -> None:
     graph = day11.parse_input(
         [
