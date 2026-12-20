@@ -195,6 +195,16 @@ def test_lattice_part2_pinned() -> None:
     assert day08.last_connection_product(LATTICE, day08.manhattan) == 2
 
 
+def test_selecting_no_pairs_or_all_pairs_needs_no_distances() -> None:
+    def unexpected_distance(_a: Point3D, _b: Point3D) -> int:
+        raise AssertionError("The pair selection is independent of distance")
+
+    points = [(1, 0, 0), (2, 0, 0), (3, 0, 0)]
+    assert day08.connect_closest(points, 0, unexpected_distance).sizes == [1, 1, 1]
+    assert day08.connect_closest(points, 3, unexpected_distance).sizes == [3]
+    assert day08.connect_closest(points, 1000, unexpected_distance).sizes == [3]
+
+
 def test_degenerate_inputs() -> None:
     assert day08.connect_closest([], 5, day08.squared_euclidean).sizes == []
     # An empty input is answered before the pair count is validated.

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import heapq
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 
 from utils.io import read_input_lines
@@ -11,6 +11,7 @@ DAY = 8
 
 Point3D = tuple[int, int, int]
 DistanceFn = Callable[[Point3D, Point3D], int]
+_Edge = tuple[int, int, int]  # (distance, lower input index, higher input index)
 
 
 @dataclass(frozen=True)
@@ -75,18 +76,10 @@ def manhattan(a: Point3D, b: Point3D) -> int:
     return abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2])
 
 
-def _edges(points: list[Point3D], distance: DistanceFn) -> list[tuple[int, int, int]]:
-    """Return every pair as ``(distance, i, j)``, in no particular order.
-
-    Ties on distance break by ``(i, j)``, so ``heapq`` yields the same order as a full sort.
-    """
-
-    edges: list[tuple[int, int, int]] = []
-    for i in range(len(points)):
-        pi = points[i]
+def _edges(points: list[Point3D], distance: DistanceFn) -> Iterator[_Edge]:
+    for i, point in enumerate(points):
         for j in range(i + 1, len(points)):
-            edges.append((distance(pi, points[j]), i, j))
-    return edges
+            yield distance(point, points[j]), i, j
 
 
 def connect_closest(
@@ -101,6 +94,8 @@ def connect_closest(
         return CircuitResult([])
     if pairs_to_connect < 0:
         raise ValueError("pairs_to_connect cannot be negative")
+    if pairs_to_connect >= n * (n - 1) // 2:
+        return CircuitResult([n])
 
     dsu = DisjointSet(n)
     for _, i, j in heapq.nsmallest(pairs_to_connect, _edges(points, distance)):
@@ -109,33 +104,31 @@ def connect_closest(
     return CircuitResult(dsu.component_sizes())
 
 
+def _tree_edges(points: list[Point3D], distance: DistanceFn) -> Iterator[_Edge]:
+    """Grow a minimum spanning tree from point zero using Prim's algorithm."""
+
+    # Each point outside the tree retains only its cheapest edge into the tree.
+    best = {j: (distance(points[0], points[j]), 0, j) for j in range(1, len(points))}
+    while best:
+        added = min(best, key=best.__getitem__)
+        yield best.pop(added)
+        for other, current in best.items():
+            i, j = (added, other) if added < other else (other, added)
+            candidate = (distance(points[i], points[j]), i, j)
+            if candidate < current:
+                best[other] = candidate
+
+
 def last_connection_product(points: list[Point3D], distance: DistanceFn) -> int:
-    """Return the X-coordinate product of the edge that finishes connectivity.
+    """Return the X-coordinate product of the edge that finishes connectivity."""
 
-    Edges are processed from shortest to longest. The first edge that joins
-    all circuits determines the answer.
-    """
-
-    n = len(points)
-    if n < 2:
+    if len(points) < 2:
         return 0
 
-    edges = _edges(points, distance)
-    heapq.heapify(edges)  # the loop below stops early, so ordering everything would be wasted work
-    dsu = DisjointSet(n)
-    components = n
-
-    while edges:
-        _, i, j = heapq.heappop(edges)
-        ri, rj = dsu.find(i), dsu.find(j)
-        if ri == rj:
-            continue
-        dsu.union(ri, rj)
-        components -= 1
-        if components == 1:
-            return points[i][0] * points[j][0]
-
-    raise ValueError("Graph did not fully connect; check input data")
+    # The indices break ties, so Prim and sorted Kruskal select the same tree.
+    # Kruskal connects the last two components with the largest edge in that tree.
+    _, i, j = max(_tree_edges(points, distance))
+    return points[i][0] * points[j][0]
 
 
 def part1(points: list[Point3D], pairs_to_connect: int = 1000) -> int:
