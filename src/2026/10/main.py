@@ -93,6 +93,9 @@ def fewest_instructions(region: Region) -> int:
     the blocking robot carries on along the rest of the path, which costs no more in total.
     """
 
+    if len(region.robots) > len(region.shelters):
+        raise ValueError("Every robot needs its own shelter")
+
     # More than any assignment that avoids unreachable shelters can cost.
     cells = sum(len(row) for row in region.rows)
     unreachable = len(region.robots) * cells + 1
