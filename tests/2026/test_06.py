@@ -104,6 +104,32 @@ def test_random_grids_unfold_and_place() -> None:
         assert day06.part2(neighbours, anchors, target) == "{},{}".format(*truth[target])
 
 
+@pytest.mark.parametrize(
+    "grid",
+    [
+        [],
+        [[1]],
+        [[1, 2], [3]],
+        [[1, 2, 4], [3, 5, 6]],
+    ],
+)
+def test_place_requires_a_square_grid(grid: list[list[int]]) -> None:
+    anchors = ((1, (0, 0)), (2, (0, 1)), (3, (1, 0)))
+    with pytest.raises(ValueError, match="square grid"):
+        day06.place(grid, anchors)
+
+
+def test_place_rejects_repeated_light_ids_even_when_the_anchors_fit() -> None:
+    anchors = ((1, (0, 0)), (2, (0, 1)), (3, (1, 1)))
+    with pytest.raises(ValueError, match="Duplicate light 3"):
+        day06.place([[1, 2], [3, 3]], anchors)
+
+
+def test_smallest_square_can_be_placed_with_zero_as_a_light_id() -> None:
+    anchors = ((0, (0, 0)), (1, (0, 1)), (2, (1, 0)))
+    assert day06.place([[0, 1], [2, 3]], anchors) == {0: (0, 0), 1: (0, 1), 2: (1, 0), 3: (1, 1)}
+
+
 def test_empty_anchors_cannot_place_grid() -> None:
     with pytest.raises(ValueError, match="anchor"):
         day06.place(SAMPLE_GRID, ())
@@ -154,6 +180,21 @@ def test_rejects_malformed_input(lines: list[str], message: str) -> None:
 def test_rejects_graphs_that_are_not_grids(lines: list[str], message: str) -> None:
     with pytest.raises(ValueError, match=message):
         day06.layout(day06.parse_input(lines))
+
+
+@pytest.mark.parametrize(
+    ("neighbours", "message"),
+    [
+        ({1: {2, 9}, 2: {1, 4}, 3: {9, 4}, 4: {2, 3}}, "Unknown light 9"),
+        ({1: {2, 3}, 2: {3, 4}, 3: {2, 4}, 4: {2, 3}}, "both directions"),
+        ({1: {1, 2}, 2: {1, 4}, 3: {4}, 4: {2, 3}}, "connected to itself"),
+    ],
+)
+def test_layout_rejects_invalid_neighbour_maps(
+    neighbours: dict[int, set[int]], message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        day06.layout(neighbours)
 
 
 def test_even_grid_has_no_middle() -> None:

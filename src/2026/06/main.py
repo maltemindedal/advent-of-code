@@ -65,6 +65,15 @@ def layout(neighbours: dict[int, set[int]]) -> list[list[int]]:
     size = math.isqrt(len(neighbours))
     if size * size != len(neighbours) or size < 2:
         raise ValueError(f"{len(neighbours)} lights cannot form a square grid of two or more rows")
+    for light, adjacent in neighbours.items():
+        for other in adjacent:
+            if other == light:
+                raise ValueError(f"Light {light} is connected to itself")
+            if other not in neighbours:
+                raise ValueError(f"Unknown light {other} connected to light {light}")
+            if light not in neighbours[other]:
+                raise ValueError(f"Neighbour map must link {light} and {other} in both directions")
+
     corners = sorted(light for light, adjacent in neighbours.items() if len(adjacent) == 2)
     if len(corners) != 4:
         raise ValueError(f"Expected 4 corner lights, found {len(corners)}")
@@ -117,9 +126,17 @@ def place(grid: list[list[int]], anchors: Anchors) -> dict[int, tuple[int, int]]
 
     if not anchors:
         raise ValueError("Cannot place the grid without anchors")
-    cells = {
-        light: (row, col) for row, lights in enumerate(grid) for col, light in enumerate(lights)
-    }
+    size = len(grid)
+    if size < 2 or any(len(row) != size for row in grid):
+        raise ValueError("Expected a square grid of two or more rows")
+
+    cells: dict[int, tuple[int, int]] = {}
+    for row, lights in enumerate(grid):
+        for col, light in enumerate(lights):
+            if light in cells:
+                raise ValueError(f"Duplicate light {light} in grid")
+            cells[light] = (row, col)
+
     for light, _ in anchors:
         if light not in cells:
             raise ValueError(f"Anchor light {light} is not in the grid")
