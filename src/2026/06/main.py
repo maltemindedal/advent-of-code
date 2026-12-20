@@ -115,6 +115,8 @@ def place(grid: list[list[int]], anchors: Anchors) -> dict[int, tuple[int, int]]
     orientations followed by a shift; the anchors must pick out exactly one of them.
     """
 
+    if not anchors:
+        raise ValueError("Cannot place the grid without anchors")
     cells = {
         light: (row, col) for row, lights in enumerate(grid) for col, light in enumerate(lights)
     }

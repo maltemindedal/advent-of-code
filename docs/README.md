@@ -28,7 +28,7 @@ Facts to look up, for readers who know what they need.
 | [Commands](reference/cli.md) | Every `uv`, pytest, ruff and ty command, in its local and CI forms, and how to run a day. |
 | [Configuration](reference/configuration.md) | Every key in `pyproject.toml`, `.gitignore`, `.editorconfig`, the CI workflow and Dependabot. |
 | [`utils` API](reference/api.md) | The input file layout, `utils.io` and `utils.z3_helpers`: signatures, behaviour and errors. |
-| [Day modules](reference/day-modules.md) | The layout every day module follows; 2025 signatures, sample output and quirks. |
+| [Day modules](reference/day-modules.md) | The layout every day module follows; signatures, sample output and quirks by year. |
 
 ## Explanation
 

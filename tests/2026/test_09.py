@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import random
+from itertools import product
 from typing import Protocol, cast
 
 import pytest
@@ -141,6 +142,18 @@ def _naive_loops(board: list[str]) -> set[tuple[str, ...]]:
     return loops
 
 
+@pytest.mark.requirement(id="LOOP-01")
+def test_every_two_by_two_board_matches_the_perimeter_cycle() -> None:
+    # A 2x2 board admits at most the perimeter cycle.
+    for cells in product(".#|-F7LJ", repeat=4):
+        board = ["".join(cells[:2]), "".join(cells[2:])]
+        if all(given in (".", tile) for given, tile in zip(cells, "F7LJ", strict=True)):
+            assert day09.close_loop(board) == ["F7", "LJ"]
+        else:
+            with pytest.raises(ValueError, match="No single loop"):
+                day09.close_loop(board)
+
+
 def test_random_boards_match_naive_loops() -> None:
     rng = random.Random(20250928)
     unique = several = none = 0
@@ -185,7 +198,13 @@ def test_random_boards_match_naive_loops() -> None:
 
 @pytest.mark.parametrize(
     "board",
-    [["F7", "LJ", ".."], ["F-7", "|.|", "L-J"], ["|...", "....", "...."], ["..", ".#"]],
+    [
+        ["##", "##"],
+        ["F7", "LJ", ".."],
+        ["F-7", "|.|", "L-J"],
+        ["|...", "....", "...."],
+        ["..", ".#"],
+    ],
 )
 def test_rejects_a_board_with_no_single_loop(board: list[str]) -> None:
     with pytest.raises(ValueError, match="No single loop"):

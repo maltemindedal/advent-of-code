@@ -10,6 +10,8 @@ Follow [Getting started](docs/getting-started.md) through step 4. To add a solut
 
 ## Checks
 
+Run `.agents/skills/verify-advent-of-code/scripts/verify.sh all` from the root before opening a PR. It keeps local evidence and skips owner-only inputs. Report failures and skips. The [command reference](docs/reference/cli.md) covers focused runs and contract IDs.
+
 CI runs these five commands on every pull request and every push to `main`, on Python 3.11, 3.12, 3.13, 3.14 and 3.15. To reproduce CI exactly, run them in this form:
 
 ```bash
@@ -22,15 +24,15 @@ uv run --no-sync ty check
 
 If the format check fails, `uv run ruff format .` rewrites the files in place. What each command reads and enforces is in the [command reference](docs/reference/cli.md), and why CI uses `--locked` and `--no-sync` is in [Architecture: CI enforces the lock file](docs/architecture/overview.md#ci-enforces-the-lock-file).
 
-A local run tests one Python version, the one in `.venv/`; CI covers all four.
+A local run tests one Python version, the one in `.venv/`; CI covers the matrix and runs the standalone sample sweep on one interpreter.
 
 ## Inputs
 
-Never commit a real puzzle input. `.gitignore` already ignores everything under `inputs/` except `*.sample.txt`; do not override it with `git add -f`.
+Review the staged diff, including inline test data, for private inputs and credentials before pushing. Check [fixture provenance](SECURITY.md#fixture-provenance) before adding examples. Never commit a real puzzle input. `.gitignore` already ignores everything under `inputs/` except `*.sample.txt`; do not override it with `git add -f`.
 
 ## Dependencies
 
-- `uv.lock` pins every package. Commit it together with any change to `pyproject.toml`; after editing `pyproject.toml` by hand, run `uv lock` to update it. CI fails if the two disagree.
+- `uv.lock` pins runtime and development dependencies. The build backend and CI installer are pinned separately. Run `uv lock` after editing `pyproject.toml` and commit any lockfile changes together with it. CI fails if the two disagree.
 - Dependabot opens a pull request each week for newer releases of the locked packages and of the CI actions. The repository sets no cooldown, so Dependabot holds back version updates for its default cooldown; security updates are not delayed.
 
 ## Commit messages
@@ -51,7 +53,7 @@ Scopes name the area touched: a day (`day08`), a tool (`ruff`, `ty`, `pytest`, `
 
 ## Pull requests
 
-Work on a branch and open a pull request against `main`. CI must pass before merging. The merge method is chosen per pull request: a merge commit when the branch has several commits worth keeping or one of them is cited by hash, a squash when the commits are fix-ups of one change, and a rebase for a single commit whose message already follows the conventions.
+Work on a branch and open a pull request against `main`. All checks must pass before merging. Keep the branch up to date with main and arrange maintainer review for changes to workflows, verifier scripts, dependencies, input policy or expected answers. The merge method is chosen per pull request: a merge commit when the branch has several commits worth keeping or one of them is cited by hash, a squash when the commits are fix-ups of one change, and a rebase for a single commit whose message already follows the conventions.
 
 ## Documentation
 

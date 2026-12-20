@@ -70,6 +70,11 @@ def test_large_region_is_decided_by_area_and_bounds_only() -> None:
     assert day12.can_fit_region({0: ["###", "###", "###"]}, (2, 120, [1])) is False
 
 
+def test_large_region_shortcut_can_accept_an_impossible_packing() -> None:
+    # Both 8x8 squares must overlap on each axis, but 15x15 exceeds the exact search limit.
+    assert day12.can_fit_region({0: ["#" * 8] * 8}, (15, 15, [2])) is True
+
+
 def test_area_check_is_exact_at_the_boundary() -> None:
     single_cell = {0: ["#"]}
     assert day12.can_fit_region(single_cell, (15, 15, [225])) is True  # exactly fills the region

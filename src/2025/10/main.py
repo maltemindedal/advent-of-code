@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from utils.io import read_input_lines
 from utils.z3_helpers import (
     SAT,
+    UNSAT,
     ArithExpr,
     add_constraints,
     check_solver,
@@ -183,8 +184,11 @@ def _min_presses_counters(targets: list[int], buttons: list[list[int]]) -> int:
         add_constraints(solver, sum_expr(contrib) == targets[i])
 
     minimize_expr(solver, sum_expr(vars_))
-    if check_solver(solver) != SAT:
+    result = check_solver(solver)
+    if result == UNSAT:
         return INF
+    if result != SAT:
+        raise ValueError("The solver was inconclusive about the joltage targets")
     model = solver.model()
     total = 0
     for v in vars_:

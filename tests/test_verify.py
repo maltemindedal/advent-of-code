@@ -25,10 +25,12 @@ def _probe(root: Path, artifacts: str = "") -> subprocess.CompletedProcess[str]:
 
 
 def test_concurrent_runs_create_separate_private_directories(tmp_path: Path) -> None:
+    # Other tools (including macOS xcrun) may also write to TMPDIR.
+    (tmp_path / "unrelated").touch()
     with ThreadPoolExecutor(max_workers=2) as pool:
         for result in pool.map(_probe, [tmp_path, tmp_path]):
             assert result.returncode == 0, result.stderr
-    directories = list(tmp_path.iterdir())
+    directories = list(tmp_path.glob("advent-of-code-verify.*"))
     assert len(directories) == 2
     for directory in directories:
         assert directory.is_dir()

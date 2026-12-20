@@ -104,6 +104,11 @@ def test_random_grids_unfold_and_place() -> None:
         assert day06.part2(neighbours, anchors, target) == "{},{}".format(*truth[target])
 
 
+def test_empty_anchors_cannot_place_grid() -> None:
+    with pytest.raises(ValueError, match="anchor"):
+        day06.place(SAMPLE_GRID, ())
+
+
 def test_anchors_on_one_line_are_ambiguous() -> None:
     neighbours = day06.parse_input(read_input_lines(2026, 6, variant="sample"))
     # Lights 4, 9 and 2 share a row, so the grid can still flip across it.

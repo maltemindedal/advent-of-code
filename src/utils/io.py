@@ -48,6 +48,8 @@ def read_input(year: int | str, day: int | str, variant: str | None = None) -> s
     """Read the entire input file as a string."""
 
     path = get_input_path(year, day, variant)
+    if variant == "sample" and any(p.is_symlink() for p in (_INPUT_ROOT, path.parent, path)):
+        raise ValueError(f"Sample input path must not contain a symlink: {path}")
     if not path.exists():
         raise FileNotFoundError(
             f"Input for {year} day {day} not found at {path}. Create it or adjust the path."

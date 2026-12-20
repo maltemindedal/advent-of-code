@@ -255,7 +255,7 @@ class _LoopSearch:
 
         found: list[list[str]] = []
         self.pending = list(range(len(self.tiles)))
-        if not self.consistent or not self._propagate():
+        if not self.tiles or not self.consistent or not self._propagate():
             return found
         branches: list[tuple[int, int, list[int]]] = []  # (trail mark, edge, values left)
         while True:

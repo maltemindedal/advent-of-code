@@ -63,6 +63,7 @@ Parameters are the same as `get_input_path`. It raises the same `ValueError`s, p
 
 | Raises | When | Message |
 | --- | --- | --- |
+| `ValueError` | The sample file, its year directory or the inputs directory is a symlink | `Sample input path must not contain a symlink: <path>` |
 | `FileNotFoundError` | The file does not exist | `Input for <year> day <day> not found at <path>. Create it or adjust the path.` |
 
 ### `read_input_lines(year, day, variant=None) -> list[str]`
@@ -91,6 +92,7 @@ Importing the module raises ``ImportError("z3-solver is required. Install with `
 | `Expr` | `z3.ExprRef` |
 | `SolverLike` | `z3.Solver \| z3.Optimize` |
 | `SAT` | `z3.sat`, the result `check_solver` returns when the constraints are satisfiable |
+| `UNSAT` | `z3.unsat`, the result for proven infeasibility. An inconclusive check returns `z3.unknown`. |
 
 ### Functions
 

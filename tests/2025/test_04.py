@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Protocol, cast
 
+import pytest
+
 from tests._helpers import load_day
 from utils.io import read_input_lines
 
@@ -22,6 +24,11 @@ def test_sample_accessible_rolls() -> None:
     grid = day04.parse_input(lines)
     assert day04.part1(grid) == 13
     assert day04.part2(grid) == 43
+
+
+def test_unknown_cell_is_not_empty_space() -> None:
+    with pytest.raises(ValueError, match="row 2"):
+        day04.parse_input(["..", "@?"])
 
 
 def test_edge_cells_count_neighbours_correctly() -> None:

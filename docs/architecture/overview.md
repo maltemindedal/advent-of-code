@@ -49,9 +49,9 @@ The suite has four layers:
 1. **Sample tests** in `tests/<year>/test_<DD>.py` check each part against the expected answer for the committed sample input. Many days add edge cases and error paths.
 2. **Output tests** in `tests/test_cli.py` pin the exact text `run("sample")` prints for every `src/<year>/<DD>/main.py` in the repository, and fail when a day has no pinned entry. They protect the `Part 1:`/`Part 2:` labels and the `YEAR`/`DAY` wiring, which the sample tests bypass; `YEAR` and `DAY` are also checked directly against the module's folder.
 3. **Reference tests** for days whose algorithm was rewritten for speed (2025 days 8 and 9). The test file carries a simple reference implementation of the slower approach the solution replaced, and requires the optimised version to match it on generated inputs (`cc760bb`, `9bc0312`).
-4. **Policy tests** in `tests/test_project_policy.py` check the Git index for unexpected input paths. They also guard the `z3-solver` floor (`942388f`) and the removal of the release delay (`e9a074a`, removed in `b9f512f`).
+4. **Policy tests** in `tests/test_project_policy.py` compare the Git index with the full set of expected regular sample files. They require a test module for each day and restrict static day imports to the standard library and `utils`. They also guard the `z3-solver` floor (`942388f`) and the removal of the release delay (`e9a074a`, removed in `b9f512f`).
 
-The output tests also launch the 2026 day 7 script directly. A temporary copy of `utils` resolves input paths inside the test directory. This exercises the default X target and the missing-file error without reading personal inputs. The verifier's `all` command always skips the owner-only smoke check.
+The output tests also launch the 2026 day 6 and 7 scripts directly. A temporary copy of `utils` resolves input paths inside the test directory. A generated grid exercises the default anchors and an off-centre target. Synthetic instructions locate X. Both scripts also run in an empty input tree to check missing-file errors. CI separately runs `verify.sh days` with `PYTHONPATH` unset so the tests' import paths cannot mask a broken editable install. The verifier's `all` command always skips the owner-only smoke check.
 
 By default the verifier creates a private temporary directory for each invocation. `tests/test_verify.py` exercises this setup through `cleanup` so concurrent runs can be checked without starting another test suite.
 
@@ -67,7 +67,7 @@ The year folders and the `utils` package sit together under `src/`, so the repos
 
 Puzzle inputs are not meant to be republished, so `.gitignore` ignores everything under `inputs/` except `*.sample.txt`, whatever the file extension (`8a01355`). `.env` files are ignored too, because that is where an Advent of Code session cookie usually goes. The cost is that a fresh clone can run each day only on its sample until you add your own input.
 
-The sample files are a deliberate exception to not republishing puzzle content. They are copied from the puzzle descriptions, which Advent of Code also asks repositories not to include, but every sample test and `tests/test_cli.py` depend on them. They stay committed, and the [MIT License](../../LICENSE) explicitly does not cover them (see the [README](../../README.md#license)).
+The sample files are a deliberate exception to not republishing puzzle content. They are copied from the puzzle descriptions, which Advent of Code also asks repositories not to include, but every sample test and `tests/test_cli.py` depend on them. They stay committed, and the [README](../../README.md#license) excludes them from the code license. See [fixture provenance](../../SECURITY.md#fixture-provenance) for the open rights review.
 
 ### Static checks at full strictness
 
@@ -83,8 +83,8 @@ pytest runs with `--import-mode=importlib` (`1ec7d27`). Without it, `tests/2025/
 
 ### CI enforces the lock file
 
-CI installs with `uv sync --locked` and runs every tool with `uv run --no-sync` (`8535fdb`). `--frozen` would accept a lock that no longer matches `pyproject.toml`, and a plain `uv run` would silently rewrite it. With `--locked`, a stale `uv.lock` fails the build. The three actions are pinned by commit SHA (`0c5c46b`, `a89cb72`, `f432094`), and Dependabot proposes updates to both the lock and the SHAs (`e9a074a`).
+CI installs with `uv sync --locked` and runs every tool with `uv run --no-sync` (`8535fdb`). `--frozen` would accept a lock that no longer matches `pyproject.toml`, and a plain `uv run` would silently rewrite it. With `--locked`, a stale `uv.lock` fails the build. The workflow pins uv and the project pins Hatchling separately from the lock file. The three actions are pinned by commit SHA (`0c5c46b`, `a89cb72`, `f432094`), and Dependabot proposes updates to both the lock and the SHAs (`e9a074a`).
 
 ### Day 12 decides large regions by area and bounds only
 
-`can_fit_region` runs an exact packing search only when a region has at most 220 cells and at most 14 pieces. Any other region returns `True` once every requested shape fits inside the region's bounds and the total shape area does not exceed the region's area. This is a necessary condition for a packing, not a proof that one exists. The function's docstring states that it is adequate for the 2025 day 12 input sizes. The trade-off is speed on real inputs against generality, and `tests/2025/test_12.py` pins the shortcut so that a change to it is visible (`f926e2e`).
+`can_fit_region` runs an exact packing search only when a region has at most 220 cells and at most 14 pieces. Any other region returns `True` once every requested shape fits inside the region's bounds and the total shape area does not exceed the region's area. This is a necessary condition for a packing, not a proof that one exists. The function's docstring states that it is adequate for the 2025 day 12 input sizes. Two solid 8×8 squares in a 15×15 region demonstrate the limitation. They must overlap along both axes, yet the shortcut accepts them. The trade-off is speed on real inputs against generality, and `tests/2025/test_12.py` pins the shortcut so that a change to it is visible (`f926e2e`).

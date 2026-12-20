@@ -62,6 +62,7 @@ def test_missing_input_message(input_root: Path) -> None:
     assert str(excinfo.value) == expected
 
 
+@pytest.mark.requirement(id="IO-01")
 def test_read_input_strips_only_trailing_newlines(input_root: Path) -> None:
     # Leading and trailing spaces are significant (day 6 aligns columns on them).
     (input_root / "2025" / "01.txt").write_text("  a\n\nb \n\n\n", encoding="utf-8")
@@ -71,6 +72,26 @@ def test_read_input_strips_only_trailing_newlines(input_root: Path) -> None:
 def test_read_input_decodes_utf8(input_root: Path) -> None:
     (input_root / "2025" / "01.txt").write_bytes("café\n".encode())
     assert read_input(2025, 1) == "café"
+
+
+@pytest.mark.parametrize("component", ["inputs", "year", "file"])
+def test_sample_rejects_symlinks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, component: str
+) -> None:
+    root = tmp_path / "inputs"
+    monkeypatch.setattr(utils_io, "_INPUT_ROOT", root)
+    target = tmp_path / "target"
+    if component == "inputs":
+        root.symlink_to(target, target_is_directory=True)
+    elif component == "year":
+        root.mkdir()
+        (root / "2025").symlink_to(target, target_is_directory=True)
+    else:
+        (root / "2025").mkdir(parents=True)
+        (root / "2025/01.sample.txt").symlink_to(target)
+
+    with pytest.raises(ValueError, match="symlink"):
+        read_input(2025, 1, "sample")
 
 
 def test_read_input_selects_variant(input_root: Path) -> None:

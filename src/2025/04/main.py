@@ -26,6 +26,9 @@ def parse_input(lines: list[str]) -> list[str]:
     if any(len(row) != width for row in rows):
         raise ValueError("All rows must be the same length")
 
+    for number, row in enumerate(rows, 1):
+        if unknown := set(row) - {"@", "."}:
+            raise ValueError(f"Unknown cells in row {number}: {sorted(unknown)}")
     return rows
 
 
