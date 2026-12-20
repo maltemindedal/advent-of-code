@@ -10,6 +10,10 @@ from utils.io import read_input_lines
 
 
 class Day11Module(Protocol):
+    def Instruction(
+        self, operation: str, operand: int, condition: tuple[str, int] | None
+    ) -> object: ...
+
     def parse_input(self, lines: list[str]) -> list[object]: ...
 
     def part1(self, instructions: list[object], item: int = 2026) -> int: ...
@@ -83,6 +87,17 @@ def test_equality_skips_both_operations() -> None:
 def test_invalid_instruction(line: str) -> None:
     with pytest.raises(ValueError, match="Invalid accumulator instruction"):
         day11.parse_input([line])
+
+
+def test_direct_instruction_rejects_unknown_operation() -> None:
+    with pytest.raises(ValueError, match="operation"):
+        day11.Instruction("multiply", 3, None)
+
+
+@pytest.mark.parametrize("comparison", ["=", "<=", ">=", ""])
+def test_direct_instruction_rejects_unknown_comparison(comparison: str) -> None:
+    with pytest.raises(ValueError, match="comparison"):
+        day11.Instruction("add", 3, (comparison, 2))
 
 
 def test_empty_program() -> None:

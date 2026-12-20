@@ -18,7 +18,15 @@ _INSTRUCTION = re.compile(r"acc = (?:acc \+ (-?\d+)|(-?\d+) - acc)(?: if acc ([<
 class Instruction:
     operation: Literal["add", "subtract"]
     operand: int
-    condition: tuple[str, int] | None
+    condition: tuple[Literal["<", ">"], int] | None
+
+    def __post_init__(self) -> None:
+        if self.operation not in ("add", "subtract"):
+            raise ValueError(f"Unknown accumulator operation: {self.operation!r}")
+        if self.condition is not None:
+            comparison, _ = self.condition
+            if comparison not in ("<", ">"):
+                raise ValueError(f"Unknown accumulator comparison: {comparison!r}")
 
     def apply(self, acc: int) -> int:
         if self.condition is not None:
@@ -37,7 +45,7 @@ def _parse_line(line: str) -> Instruction:
     if not match:
         raise ValueError(f"Invalid accumulator instruction: {line!r}")
     add, subtract, comparison, threshold = match.groups()
-    condition = (comparison, int(threshold)) if comparison else None
+    condition = (comparison, int(threshold)) if comparison in ("<", ">") else None
     if add is not None:
         return Instruction("add", int(add), condition)
     return Instruction("subtract", int(subtract), condition)
