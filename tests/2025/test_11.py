@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import random
 from typing import Protocol, cast
 
 import pytest
@@ -57,6 +58,30 @@ def test_unreachable_output() -> None:
     assert day11.part1(graph) == 0
     # Part 2 starts at "svr" by default, so this graph returns 0.
     assert day11.part2(graph) == 0
+
+
+def test_paths_match_enumeration_on_small_dags() -> None:
+    rng = random.Random(20250928)
+    middle = ["a", "dac", "b", "fft", "c"]
+    for _ in range(100):
+        rng.shuffle(middle)
+        nodes = ["svr", *middle, "out"]
+        graph = {
+            node: [other for other in nodes[i + 1 :] if rng.random() < 0.5]
+            for i, node in enumerate(nodes)
+        }
+        paths = [["svr"]]
+        complete: list[list[str]] = []
+        while paths:
+            path = paths.pop()
+            if path[-1] == "out":
+                complete.append(path)
+            else:
+                paths.extend([*path, nxt] for nxt in graph[path[-1]])
+
+        assert day11.part1(graph, start="svr") == len(complete)
+        assert day11.part2(graph, required=()) == len(complete)
+        assert day11.part2(graph) == sum("dac" in p and "fft" in p for p in complete)
 
 
 def test_cycle_detection() -> None:
