@@ -8,9 +8,9 @@ This tutorial takes you from a fresh clone to running a solution on your own puz
 | --- | --- | --- |
 | Git | any | `git --version` |
 | Python | 3.11 or later | `python3 --version` |
-| uv | no minimum is pinned; verified with 0.8.17 | `uv --version` |
+| uv | see the [CI pin](../.github/workflows/ci.yml) for a tested version | `uv --version` |
 
-> **TODO(verify):** the oldest uv release that can read this repository's `uv.lock` (lock format `version = 1`, `revision = 3`) has not been established.
+> **TODO(verify):** the oldest uv release that can read this repository's `uv.lock` has not been established.
 
 To install uv, follow the [uv installation guide](https://docs.astral.sh/uv/getting-started/installation/). Two of the methods it lists (checked 2026-10-05):
 
@@ -31,7 +31,7 @@ Every later command runs from this directory.
 ## 3. Install the dependencies
 
 ```bash
-uv sync
+uv sync --locked --all-groups
 ```
 
 uv creates a virtual environment in `.venv/` and installs the solver library `z3-solver` and the development tools `pytest`, `ruff` and `ty`, at the versions locked in `uv.lock`. It also installs the repository itself, which is what lets every solution import the shared `utils` package.
@@ -39,17 +39,17 @@ uv creates a virtual environment in `.venv/` and installs the solver library `z3
 ## 4. Run the tests
 
 ```bash
-uv run pytest
+uv run --no-sync pytest
 ```
 
-The run ends with a summary line that reports every test as passed, for example `N passed in 6.2s`, with no `failed` or `error` count. The number grows as days and tests are added. The tests need no puzzle input of your own: they use the sample inputs committed under `inputs/2025/`.
+The run ends with a summary line that reports every test as passed, for example `N passed in 6.2s`, with no `failed` or `error` count. The number grows as days and tests are added. The tests need no puzzle input of your own: they use the sample inputs committed under `inputs/` and synthetic data in temporary directories.
 
 ## 5. Run a solution on the sample input
 
-Each day's solution lives in `2025/<DD>/main.py`. Its `run` function takes the name of an input variant. Run day 1 against its sample:
+Each day's solution lives in `src/<year>/<DD>/main.py`. Its `run` function takes the name of an input variant. Run day 1 against its sample:
 
 ```bash
-uv run python -c "import runpy; runpy.run_path('src/2025/01/main.py')['run']('sample')"
+uv run --no-sync python -c "import runpy; runpy.run_path('src/2025/01/main.py')['run']('sample')"
 ```
 
 ```text
@@ -68,18 +68,18 @@ Real puzzle inputs are not committed to the repository, so you add your own.
 3. Run the day as a script:
 
    ```bash
-   uv run python src/2025/01/main.py
+   uv run --no-sync python src/2025/01/main.py
    ```
 
    It prints the same two lines, `Part 1: <answer>` and `Part 2: <answer>`, with your answers.
 
-Git ignores the file you saved, so it cannot be committed by accident:
+Check that Git ignores the file you saved. Run this command and expect no output.
 
 ```bash
 git status --short inputs/
 ```
 
-prints nothing. Puzzle inputs are not meant to be republished; only files ending in `.sample.txt` are tracked.
+Puzzle inputs are not meant to be republished; only files ending in `.sample.txt` are tracked.
 
 ## Next steps
 

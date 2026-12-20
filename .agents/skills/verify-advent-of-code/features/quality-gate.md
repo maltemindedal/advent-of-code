@@ -3,8 +3,8 @@
 ## Sub-features
 
 - `pytest`, `ruff check`, `ruff format --check` (also fenced python blocks in Markdown), and `ty check`, in CI's order.
-- `tests/test_cli.py` executes the 2026 day 7 script against a temporary input tree. It expects SHOVEL at `3,5` and X at `2,4`, and checks the missing-file error in an empty tree.
-- `tests/test_project_policy.py` checks the Git index. Only `inputs/<year>/<DD>.sample.txt` for a day script may be tracked under `inputs/`. Ignored files stay private.
+- `tests/test_cli.py` executes 2026 days 6 and 7 in temporary trees. A generated grid locates light 2026 at `40,48`. Synthetic instructions put SHOVEL at `3,5` and X at `2,4`. Both scripts must report missing inputs in an empty tree.
+- `tests/test_project_policy.py` checks the Git index. Stage one regular `inputs/<year>/<DD>.sample.txt` per day and no other inputs. Review content separately before pushing.
 - `tests/test_verify.py` runs concurrent `cleanup` probes to check private evidence directories and verifies that creation failures stop the script.
 
 ## How to get to it (user POV)

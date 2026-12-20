@@ -38,8 +38,7 @@ interpreter. `all` stops if it fails.
 process per day and compares its stdout with that day's entry in
 `EXPECTED_SAMPLE_OUTPUT`. A day without an entry fails as `<unpinned>`.
 
-`test` includes a direct script run on synthetic data and a check of tracked
-input names. `all` always skips personal inputs without looking for them.
+`test` runs both sample-specific scripts on synthetic default inputs and checks the exact set of regular samples in the Git index. `all` always skips personal inputs without looking for them.
 Expect `real.skip` and `RESULT: PASS with SKIP (all)` on success.
 Leave the separate [real input smoke check](features/real-inputs.md) to the owner.
 

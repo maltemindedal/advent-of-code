@@ -11,14 +11,14 @@ Prerequisites: Git, Python 3.11 or later, and [uv](https://docs.astral.sh/uv/get
 ```bash
 git clone https://github.com/maltemindedal/advent-of-code.git
 cd advent-of-code
-uv sync          # create .venv/ and install the locked dependencies
-uv run pytest    # run the test suite; every test passes on a fresh clone
+uv sync --locked --all-groups
+uv run --no-sync pytest
 ```
 
 Run day 1 on its committed sample input:
 
 ```bash
-uv run python -c "import runpy; runpy.run_path('src/2025/01/main.py')['run']('sample')"
+uv run --no-sync python -c "import runpy; runpy.run_path('src/2025/01/main.py')['run']('sample')"
 ```
 
 ```text
@@ -31,7 +31,7 @@ Part 2: 6
 Save your own puzzle input as `inputs/<year>/<DD>.txt`, for example `inputs/2025/01.txt`, and run the day as a script:
 
 ```bash
-uv run python src/2025/01/main.py
+uv run --no-sync python src/2025/01/main.py
 ```
 
 ```text
@@ -75,8 +75,8 @@ uv.lock          locked dependency versions
 
 ## Contributing
 
-See [Contributing](CONTRIBUTING.md) for the checks CI runs and the conventions for commits and pull requests.
+Run `.agents/skills/verify-advent-of-code/scripts/verify.sh all` before a PR. It checks every day on its sample and always skips personal inputs. See [Contributing](CONTRIBUTING.md) for the checks CI runs and the conventions for commits and pull requests.
 
 ## License
 
-The code is released under the [MIT License](LICENSE). The sample inputs under `inputs/` are examples copied from Advent of Code puzzle descriptions; they are © Advent of Code and are not covered by the license.
+The code is released under the [MIT License](LICENSE). This grant excludes third-party material, including the Advent of Code examples under `inputs/` and any copied examples in tests. See [fixture provenance](SECURITY.md#fixture-provenance) before contributing data. The [Code of Conduct](CODE_OF_CONDUCT.md#attribution) has its own license.

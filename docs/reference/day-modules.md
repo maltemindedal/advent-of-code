@@ -12,14 +12,14 @@ Every module defines:
 | --- | --- | --- |
 | `YEAR` | `int` | Puzzle year, passed to `read_input_lines`. Must match the year folder; `tests/test_cli.py` checks it. |
 | `DAY` | `int` | Puzzle day, passed to `read_input_lines`. Must match the day folder; `tests/test_cli.py` checks it. |
-| `parse_input` | `(lines) -> <parsed>` | Turns input lines into the day's data structure. Day 7 has none. |
-| `part1` | `(<parsed>, ...) -> int` | Answer to part 1. |
-| `part2` | `(<parsed>, ...) -> int` | Answer to part 2. |
+| `parse_input` | `(lines) -> <parsed>` | Turns input lines into the day's data structure. 2025 day 7 uses raw lines. |
+| `part1` | `(<parsed>, ...) -> int \| str` | Answer to part 1. |
+| `part2` | `(<parsed>, ...) -> int \| str` | Answer to part 2. |
 | `run` | `(variant: str \| None = None) -> None` | Reads `inputs/<YEAR>/<DD>[.<variant>].txt` with `read_input_lines`, parses it and prints the answers. |
 
 A module run as a script calls `run()` with no arguments, so it always reads the real input.
 
-`run` prints exactly two lines, `Part 1: <answer>` and `Part 2: <answer>`. Day 12 is the exception: it prints one line, `Solution: <answer>`. `tests/test_cli.py` pins this output for every day.
+`run` prints exactly two lines, `Part 1: <answer>` and `Part 2: <answer>`. Day 12 in both years is the exception: it prints one line, `Solution: <answer>`. `tests/test_cli.py` pins this output for every day.
 
 Names starting with `_` are internal helpers.
 
@@ -30,13 +30,13 @@ Names starting with `_` are internal helpers.
 | 1 | `list[Rotation]` | `(rotations, start=50)` | `(rotations, start=50)` |
 | 2 | `list[IdRange]` | `(ranges)` | `(ranges)` |
 | 3 | `list[str]` | `(banks)` | `(banks)` |
-| 4 | `list[str]` | `(grid)` | `(grid)` |
+| 4 | `list[str]` (rows containing only `@` and `.`, with equal widths) | `(grid)` | `(grid)` |
 | 5 | `tuple[list[IdRange], list[int]]` | `(ranges, available_ids)` | `(ranges, available_ids=None)`: `available_ids` does not affect the result |
 | 6 | `list[Problem]` | `(problems)` | `(lines)`: takes the raw input lines and parses them with `parse_input_columns` |
 | 7 | (no `parse_input`) | `(lines)` | `(lines)` |
 | 8 | `list[Point3D]` | `(points, pairs_to_connect=1000)` | `(points)` |
 | 9 | `list[Point]` | `(points)` | `(points)` |
-| 10 | `list[Machine]` | `(machines)` | `(machines)`: solved as an integer program with `utils.z3_helpers` |
+| 10 | `list[Machine]` | `(machines)` | `(machines)`: solved with `utils.z3_helpers`. Infeasible machines contribute `INF`. Inconclusive checks raise `ValueError` |
 | 11 | `Graph` (`dict[str, list[str]]`) | `(graph, start="you", end="out")` | `(graph, start="svr", end="out", required=("dac", "fft"))` |
 | 12 | `ParsedInput` | `(parsed)` | `(parsed)`: returns the same value as `part1` |
 
@@ -113,7 +113,7 @@ Functions without a leading `_` beyond the entry points above. The tests call se
 | 8 | `connect_closest(points, pairs_to_connect, distance) -> CircuitResult` | Connect the closest pairs and return the circuit sizes. |
 | 8 | `last_connection_product(points, distance) -> int` | Return the X-coordinate product of the edge that finishes connectivity. |
 | 9 | `largest_rectangle_two_corners(points) -> int` | Largest area using any two red tiles as opposite corners. |
-| 12 | `can_fit_region(shapes, region) -> bool` | Return True if a region can fit all requested presents. |
+| 12 | `can_fit_region(shapes, region) -> bool` | Exact up to 220 cells and 14 pieces. Above either bound, the area and individual shape checks can accept impossible packings. See [the decision](../architecture/overview.md#day-12-decides-large-regions-by-area-and-bounds-only). |
 
 2026:
 
@@ -127,7 +127,7 @@ Functions without a leading `_` beyond the entry points above. The tests call se
 | 7 | `Instruction.equation() -> (coefficients, (x, y))` | The instruction as a linear equation over location names. |
 | 8 | `letter_at(seed, index) -> str` | The letter at 0-based `index` of the extended string, found by following each copied letter back to the seed without building the string; raises `ValueError` when a step needed to reach `index` would copy letters that do not exist yet (a one-letter seed at step 2). |
 | 9 | `repair(board) -> list[str]` | The board with each damaged trace whose shape its neighbours force filled in, found by repeatedly dropping shapes no neighbour can connect to (arc consistency); raises `ValueError` when a tile has no shape left. |
-| 9 | `close_loop(board) -> list[str]` | The board with every tile a trace and all traces forming one loop, found by propagating each connection (two per trace, none that closes a loop early) and branching on an undecided connection when propagation stalls; raises `ValueError` when no loop or more than one fits. |
+| 9 | `close_loop(board) -> list[str]` | The board with every tile a trace and all traces forming one loop, found by propagating each connection (two per trace, none that closes a loop early) and branching on an undecided connection when propagation stalls; raises `ValueError` when no loop or more than one fits. A board of obstructions alone has no loop. |
 | 9 | `print_time(board) -> int` | Microseconds to print the traces already on `board`: base time times `1 + row + 1000 * column`. |
 | 10 | `fewest_instructions(region) -> int` | Fewest single-robot steps that put every robot on its own shelter: the cheapest assignment of robots to shelters by maze distance (Hungarian algorithm), which robots in each other's way never make longer, since they can swap goals; raises `ValueError` when no assignment reaches. |
 | 10 | `fewest_broadcasts(region) -> int` | Fewest instructions sent to every robot at once that shelter all robots together, by A* over the robots' joint position with the largest exact answer for any three robots as its estimate; raises `ValueError` when two robots share a compartment or no sequence works. |

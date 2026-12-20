@@ -41,7 +41,7 @@ body:
       id: actual
       attributes:
           label: Actual output
-          description: The full output or traceback.
+          description: Redact personal input, credentials and private paths from output and tracebacks.
           render: text
       validations:
           required: true

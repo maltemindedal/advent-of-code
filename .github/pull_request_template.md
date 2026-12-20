@@ -15,5 +15,6 @@ Closes #
 - [ ] `uv run --no-sync ruff check .`
 - [ ] `uv run --no-sync ruff format --check .`
 - [ ] `uv run --no-sync ty check`
-- [ ] No real puzzle input is committed.
+- [ ] `.agents/skills/verify-advent-of-code/scripts/verify.sh all` (report failures and skips).
+- [ ] Reviewed the staged content and fixture provenance. No real inputs or credentials are included.
 - [ ] The affected page under `docs/` is updated.

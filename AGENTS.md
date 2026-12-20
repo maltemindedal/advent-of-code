@@ -2,6 +2,12 @@
 
 Malte Mindedal's Advent of Code solutions in one uv project: each day is a standalone script, `src/<year>/<DD>/main.py`, that reads `inputs/<year>/<DD>[.<variant>].txt` and prints its answers, with `src/utils/` as the only shared code. A change has to keep every day's printed answers, keep real puzzle inputs out of git, and pass ruff and ty at full strictness against the committed `uv.lock`.
 
+## Parallel work
+
+- Check status, the index and `git worktree list` first. Use a separate worktree or clone and environment per task. Keep personal inputs and credentials out of agent workspaces. Use a disposable restricted environment for untrusted code.
+- Assign each day to one writer. Coordinate edits to `tests/test_cli.py`, README and the reference tables before integration. Review changes to shared utilities, verification, workflow permissions and answer pins with the maintainer. Explain any expected-output change independently of the implementation.
+- Review the staged diff for private content before pushing. Use a PR against main and leave the merge to the owner unless explicitly delegated. Run the gate again after integrating another change.
+
 ## Commands
 
 Run everything from the repo root through `uv`: day scripts import `utils` via the project's editable install, so a bare `python src/2025/01/main.py` fails with `ModuleNotFoundError`.
@@ -12,7 +18,7 @@ During edits, reuse this worktree's `.venv`. Run `uv sync --locked --all-groups`
 - One day's printed output: `uv run --no-sync pytest 'tests/test_cli.py::test_run_prints_sample_answers[2025-7]'` (the id is the year and the unpadded day).
 - A day on its committed sample: `uv run --no-sync python -c "import runpy; runpy.run_path('src/2025/01/main.py')['run']('sample')"`
 
-Pre-PR gate, exactly what CI runs (`.github/workflows/ci.yml` runs it on Python 3.11 to 3.15; locally it covers only the `.venv` interpreter):
+The common gate runs on each CI interpreter. One job also checks standalone sample output with `PYTHONPATH` unset. Locally the verifier uses the `.venv` interpreter.
 
 ```bash
 uv sync --locked --all-groups
@@ -30,12 +36,12 @@ Day modules:
 
 - A new day touches `src/<year>/<DD>/main.py`, `inputs/<year>/<DD>.sample.txt`, `tests/<year>/test_<DD>.py`, an entry keyed `(year, day)` in `EXPECTED_SAMPLE_OUTPUT` in `tests/test_cli.py` (the suite fails without it), the tables in `docs/reference/day-modules.md`, and the day count in `README.md`.
 - Set `YEAR` and `DAY` to match the folder, also when copying an existing day: `run()` finds the input from them, not from the path. `tests/test_cli.py` checks them.
-- `run(variant: str | None = None)` is the only function that prints, exactly `Part 1: <answer>` and `Part 2: <answer>`. Put tuning knobs in keyword defaults on `part1`/`part2` (day 8's `pairs_to_connect=1000`); scripts take no command-line flags.
+- `run(variant: str | None = None)` is the only function that prints, normally `Part 1: <answer>` and `Part 2: <answer>`. Both existing day 12 scripts print only `Solution: <answer>`. Put tuning knobs in keyword defaults on `part1`/`part2` (2025 day 8's `pairs_to_connect=1000`); scripts take no command-line flags.
 - Model parsed records as `@dataclass(frozen=True)`, prefix helpers with `_`, and reject malformed input with a descriptive `ValueError`, the only exception type day code raises.
 - Keep the `sys.modules` registration in `tests/_helpers.py`'s `load_module`: frozen dataclasses with postponed annotations need their module registered.
 - Docstrings are optional; when a function has one, follow it with one blank line.
 - Pin before you optimise: a `test(dayNN)` commit adds a naive reference implementation to the test file and compares against it on inputs from `random.Random(20250928)`, then a separate `perf(dayNN)` commit changes the solution (`cc760bb`, then `123d67a`).
-- Report unused public code (day 8's `manhattan`, `make_solver` and `Expr` in `src/utils/z3_helpers.py`, the `available_ids` parameter of day 5's `part2`) instead of deleting it; remove only what your own change left unused.
+- Report unused public code (2025 day 8's `manhattan`, `make_solver` and `Expr` in `src/utils/z3_helpers.py`, the `available_ids` parameter of 2025 day 5's `part2`) instead of deleting it; remove only what your own change left unused.
 
 Commits and pull requests:
 
@@ -57,12 +63,12 @@ Agent skills:
 
 ## Gotchas
 
-- Commit only the puzzle's example input, saved as `inputs/<year>/<DD>.sample.txt`. The policy test checks tracked filenames only. Never `git add -f` under `inputs/`. Copy no puzzle text beyond the example. Samples are a deliberate exception, excluded from the MIT license.
+- Commit only the puzzle's example input, saved as `inputs/<year>/<DD>.sample.txt`. Stage the reviewed sample before the full gate. The policy test requires the exact set of regular sample files and a test module per day. Review content separately, including inline fixtures. Never `git add -f` under `inputs/`. Copy no puzzle text beyond the example. Existing examples are excluded from the MIT license. Confirm provenance and permission with the maintainer before adding copied material. Prefer generated edge cases. Keep live solving, leaderboard participation and answer submission with the owner.
 - No real input, fetch tool or session cookie exists in the repo or CI. Verify on samples and tests, and leave real-input runs to the owner.
 - Plain `uv run` silently rewrites `uv.lock` after a `pyproject.toml` edit, so check `git status` for it before committing.
 - `ruff format --check .` also checks fenced `python` blocks in every Markdown file, this one and `docs/` included. Write code examples already formatted.
 - Suppress a ty diagnostic only with `# ty: ignore[<rule>]`; `# type: ignore` is not honoured. The tree has no ty suppressions; fix the type where you can.
-- Deliberate behaviour pinned by tests, not bugs: on the sample, day 8 prints `Part 1: 20` (`run` uses 1000 pairs; the puzzle's 40 needs `pairs_to_connect=10`), day 11 prints `Part 2: 0`, and day 12 prints one `Solution:` line. Day 10's `INF = 10**18` sentinel and day 12's area-only shortcut for regions over 220 cells or 14 pieces are deliberate too.
+- Deliberate behaviour pinned by tests, not bugs: on the 2025 samples, day 8 prints `Part 1: 20` (`run` uses 1000 pairs; the puzzle's 40 needs `pairs_to_connect=10`), day 11 prints `Part 2: 0`, and day 12 prints one `Solution:` line. 2025 day 10's `INF = 10**18` sentinel and 2025 day 12's area-and-bounds shortcut for regions over 220 cells or 14 pieces are deliberate too.
 
 ## Docs
 
