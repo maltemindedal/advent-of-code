@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import random
+from itertools import combinations
 from typing import Protocol, cast
 
 import pytest
@@ -37,6 +39,38 @@ def test_single_button_machine() -> None:
 def test_combo_button_shortcut() -> None:
     machines = day10.parse_input(["[##] (0) (1) (0,1) {1,1}"])
     assert day10.part1(machines) == 1
+
+
+def _fewest_light_presses(buttons: list[tuple[int, ...]], target: set[int]) -> int | None:
+    # Pressing the same button twice cancels out. Try all subsets in size order.
+    for size in range(len(buttons) + 1):
+        for subset in combinations(buttons, size):
+            lights: set[int] = set()
+            for button in subset:
+                lights.symmetric_difference_update(button)
+            if lights == target:
+                return size
+    return None
+
+
+def test_part1_matches_exhaustive_button_subsets() -> None:
+    rng = random.Random(20250928)
+    for _ in range(100):
+        lights = range(rng.randint(1, 6))
+        buttons = [
+            tuple(i for i in lights if rng.choice((True, False))) for _ in range(rng.randint(1, 8))
+        ]
+        target = {i for i in lights if rng.choice((True, False))}
+        diagram = "".join("#" if i in target else "." for i in lights)
+        wiring = " ".join("(" + ",".join(map(str, button)) + ")" for button in buttons)
+        line = f"[{diagram}] {wiring}"
+        machines = day10.parse_input([line])
+        expected = _fewest_light_presses(buttons, target)
+        if expected is None:
+            with pytest.raises(ValueError, match="unreachable"):
+                day10.part1(machines)
+        else:
+            assert day10.part1(machines) == expected, line
 
 
 # Part 2 solves a small integer program per machine with z3. Machines without a solution do not
