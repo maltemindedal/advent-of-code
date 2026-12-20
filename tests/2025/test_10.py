@@ -31,6 +31,52 @@ def test_sample_parts() -> None:
     assert day10.part2(machines) == 33
 
 
+@pytest.mark.parametrize(
+    "line",
+    [
+        "junk [#] (0)",
+        "[#] [.] (0)",
+        "[#] (0) (1",
+        "[#] (0) {5",
+        "[#] (0) {1} {2}",
+        "[#] {1} (0)",
+        "[#] (0) junk",
+    ],
+)
+def test_malformed_machine_lines_are_rejected(line: str) -> None:
+    with pytest.raises(ValueError, match="Invalid machine definition"):
+        day10.parse_input([line])
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "[#] (0,) {1}",
+        "[##] (0,,1) {1,1}",
+        "[#] (0) {,2}",
+        "[##] (0) {1,,2}",
+        "[#] (0) {-1}",
+        "[#] (-1) {1}",
+    ],
+)
+def test_invalid_machine_numbers_are_rejected(line: str) -> None:
+    with pytest.raises(ValueError, match="nonnegative integers"):
+        day10.parse_input([line])
+
+
+def test_button_indices_must_be_unique_and_in_range() -> None:
+    with pytest.raises(ValueError, match="unique"):
+        day10.parse_input(["[#] (0,0)"])
+    with pytest.raises(ValueError, match="Button index exceeds"):
+        day10.parse_input(["[#] (2)"])
+
+
+def test_spacing_around_button_indices_and_targets_is_allowed() -> None:
+    machines = day10.parse_input(["", "  [##] ( 0, 1 ) (0) { 3, 2 }  "])
+    assert day10.part1(machines) == 1
+    assert day10.part2(machines) == 3
+
+
 def test_single_button_machine() -> None:
     machines = day10.parse_input(["[#] (0) {5}"])
     assert day10.part1(machines) == 1
@@ -187,6 +233,11 @@ def test_part2_minimises_presses_rather_than_returning_any_solution() -> None:
 def test_part2_rejects_impossible_button_definitions() -> None:
     with pytest.raises(ValueError, match="Button index exceeds number of counters"):
         day10.part2(day10.parse_input(["[#] (3) {1}"]))
+    # The second light exists, but it has no corresponding joltage counter.
+    machines = day10.parse_input(["[.#] (1) {1}"])
+    assert day10.part1(machines) == 1
+    with pytest.raises(ValueError, match="Button index exceeds number of counters"):
+        day10.part2(machines)
     with pytest.raises(ValueError, match="No buttons affect any counters"):
         day10.part2(day10.parse_input(["[#] () {1}"]))
 

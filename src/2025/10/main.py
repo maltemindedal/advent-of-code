@@ -23,9 +23,8 @@ YEAR = 2025
 DAY = 10
 INF = 10**18
 
-_DIAGRAM_RE = re.compile(r"\[([^\]]+)\]")
-_BUTTON_RE = re.compile(r"\(([^)]*)\)")
-_TARGET_RE = re.compile(r"\{([^}]*)\}")
+_MACHINE_RE = re.compile(r"\[([.#]+)\]\s*((?:\([^()]*\)\s*)+)(?:\{([^{}]*)\})?")
+_BUTTON_RE = re.compile(r"\(([^()]*)\)")
 
 
 @dataclass(frozen=True)
@@ -36,47 +35,20 @@ class Machine:
     joltage_targets: list[int]
 
 
-def _diagram_to_mask(diagram: str) -> int:
-    mask = 0
-    for i, ch in enumerate(diagram):
-        if ch == "#":
-            mask |= 1 << i
-        elif ch != ".":
-            raise ValueError(f"Unexpected indicator character: {ch!r}")
-    return mask
-
-
-def _button_to_mask_and_indices(indices: str) -> tuple[int, list[int]]:
-    mask = 0
-    idxs: list[int] = []
-    seen: set[int] = set()
-    for part in indices.split(","):
-        part = part.strip()
-        if not part:
-            continue
-        idx = int(part)
-        if idx < 0:
-            raise ValueError("Indicator index cannot be negative")
-        if idx in seen:
-            raise ValueError("Indicator indices within a single button must be unique")
-        seen.add(idx)
-        mask ^= 1 << idx
-        idxs.append(idx)
-    return mask, idxs
-
-
-def _parse_targets(line: str) -> list[int]:
-    target_match = _TARGET_RE.search(line)
-    if not target_match:
+def _parse_numbers(values: str) -> list[int]:
+    if not values.strip():
         return []
-    return [int(x.strip()) for x in target_match.group(1).split(",") if x.strip()]
+    parts = [part.strip() for part in values.split(",")]
+    if not all(part.isdecimal() for part in parts):
+        raise ValueError(f"Expected comma-separated nonnegative integers, got {values!r}")
+    return [int(part) for part in parts]
 
 
 def parse_input(lines: Iterable[str]) -> list[Machine]:
     """Parse machine definitions from the input lines.
 
     Each line contains an indicator diagram in ``[]``, one or more button
-    definitions in ``()``, and joltage targets in ``{}``.
+    definitions in ``()``, and optional joltage targets in ``{}``.
     """
 
     machines: list[Machine] = []
@@ -85,24 +57,26 @@ def parse_input(lines: Iterable[str]) -> list[Machine]:
         if not line:
             continue
 
-        diagram_match = _DIAGRAM_RE.search(line)
-        if not diagram_match:
-            raise ValueError(f"Missing indicator diagram in line: {line}")
-        diagram = diagram_match.group(1)
-        target_mask = _diagram_to_mask(diagram)
-
-        button_strs = _BUTTON_RE.findall(line)
-        if not button_strs:
-            raise ValueError(f"No buttons found in line: {line}")
+        match = _MACHINE_RE.fullmatch(line)
+        if not match:
+            raise ValueError(f"Invalid machine definition: {line!r}")
+        diagram, wiring, target_text = match.groups()
+        target_mask = sum(1 << i for i, light in enumerate(diagram) if light == "#")
+        targets = _parse_numbers(target_text or "")
+        width = max(len(diagram), len(targets))
 
         button_masks: list[int] = []
         button_indices: list[list[int]] = []
-        for b in button_strs:
-            mask, idxs = _button_to_mask_and_indices(b)
-            button_masks.append(mask)
-            button_indices.append(idxs)
+        for button in _BUTTON_RE.findall(wiring):
+            indices = _parse_numbers(button)
+            if len(set(indices)) != len(indices):
+                raise ValueError("Indicator indices within a single button must be unique")
+            # A button may address a counter beyond the displayed lights.
+            if any(i >= width for i in indices):
+                raise ValueError("Button index exceeds number of counters and lights")
+            button_masks.append(sum(1 << i for i in indices))
+            button_indices.append(indices)
 
-        targets = _parse_targets(line)
         machines.append(Machine(target_mask, button_masks, button_indices, targets))
 
     return machines
