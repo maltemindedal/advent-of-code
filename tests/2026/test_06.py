@@ -104,6 +104,32 @@ def test_random_grids_unfold_and_place() -> None:
         assert day06.part2(neighbours, anchors, target) == "{},{}".format(*truth[target])
 
 
+@pytest.mark.parametrize(
+    "grid",
+    [
+        [],
+        [[1]],
+        [[1, 2], [3]],
+        [[1, 2, 4], [3, 5, 6]],
+    ],
+)
+def test_place_requires_a_square_grid(grid: list[list[int]]) -> None:
+    anchors = ((1, (0, 0)), (2, (0, 1)), (3, (1, 0)))
+    with pytest.raises(ValueError, match="square grid"):
+        day06.place(grid, anchors)
+
+
+def test_place_rejects_repeated_light_ids_even_when_the_anchors_fit() -> None:
+    anchors = ((1, (0, 0)), (2, (0, 1)), (3, (1, 1)))
+    with pytest.raises(ValueError, match="Duplicate light 3"):
+        day06.place([[1, 2], [3, 3]], anchors)
+
+
+def test_smallest_square_can_be_placed_with_zero_as_a_light_id() -> None:
+    anchors = ((0, (0, 0)), (1, (0, 1)), (2, (1, 0)))
+    assert day06.place([[0, 1], [2, 3]], anchors) == {0: (0, 0), 1: (0, 1), 2: (1, 0), 3: (1, 1)}
+
+
 def test_empty_anchors_cannot_place_grid() -> None:
     with pytest.raises(ValueError, match="anchor"):
         day06.place(SAMPLE_GRID, ())

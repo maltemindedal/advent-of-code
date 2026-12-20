@@ -126,9 +126,17 @@ def place(grid: list[list[int]], anchors: Anchors) -> dict[int, tuple[int, int]]
 
     if not anchors:
         raise ValueError("Cannot place the grid without anchors")
-    cells = {
-        light: (row, col) for row, lights in enumerate(grid) for col, light in enumerate(lights)
-    }
+    size = len(grid)
+    if size < 2 or any(len(row) != size for row in grid):
+        raise ValueError("Expected a square grid of two or more rows")
+
+    cells: dict[int, tuple[int, int]] = {}
+    for row, lights in enumerate(grid):
+        for col, light in enumerate(lights):
+            if light in cells:
+                raise ValueError(f"Duplicate light {light} in grid")
+            cells[light] = (row, col)
+
     for light, _ in anchors:
         if light not in cells:
             raise ValueError(f"Anchor light {light} is not in the grid")
