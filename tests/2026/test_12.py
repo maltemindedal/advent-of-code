@@ -52,12 +52,17 @@ def _cross(grid: list[str]) -> int | None:
     return None
 
 
-def test_matches_breadth_first_search_on_small_workshops() -> None:
+@pytest.mark.parametrize(
+    "floors",
+    [
+        {"T": ["#.#", "...", "#.#"], "t": ["#.#", ".#.", "#.#"]},
+        # Adjacent doors only match when the two rooms have opposite offsets.
+        {"T": ["#.##", "...#", "#...", "##.#"], "t": ["##.#", "#...", "...#", "#.##"]},
+        {"T": ["#.#", "...", "#.#"], "t": [".##", "###", "##."]},
+    ],
+)
+def test_matches_breadth_first_search_on_small_workshops(floors: dict[str, list[str]]) -> None:
     rng = random.Random(20250928)
-    floors = {
-        "T": ["#.#", "...", "#.#"],
-        "t": ["#.#", ".#.", "#.#"],
-    }
     for _ in range(30):
         templates = {name: ["".join(rng.choices("TTt", k=3)) for _ in range(3)] for name in floors}
         lines: list[str] = []
@@ -110,6 +115,11 @@ def test_negative_expansions() -> None:
 
 
 _ROOM = 'Room "T":\n\nTTT\nTTT\nTTT\n\n#.#\n...\n#.#'
+
+
+def test_single_cell_room() -> None:
+    rooms = day12.parse_input(['Room "T":', "", "T", "", "."])
+    assert day12.part1(rooms) == 0
 
 
 def test_straight_crossing_at_full_depth() -> None:
