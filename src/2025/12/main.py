@@ -28,6 +28,20 @@ _REGION_RE = re.compile(r"^(\d+)x(\d+):\s*(.*)$")
 _SHAPE_HEADER_RE = re.compile(r"^(\d+):\s*$")
 
 
+def _validate_shape(grid: list[str], sid: int | None = None) -> None:
+    label = "Shape" if sid is None else f"Shape {sid}"
+    if not grid:
+        raise ValueError(f"{label} has no grid")
+    width = len(grid[0])
+    for row in grid:
+        if len(row) != width:
+            raise ValueError(f"{label} is not rectangular")
+        if any(ch not in "#." for ch in row):
+            raise ValueError(f"Invalid shape row: {row!r}")
+    if not any("#" in row for row in grid):
+        raise ValueError(f"{label} has no occupied cells")
+
+
 def parse_input(lines: Iterable[str]) -> ParsedInput:
     """Parse the present shapes and regions.
 
@@ -71,6 +85,8 @@ def parse_input(lines: Iterable[str]) -> ParsedInput:
         if not m_shape:
             raise ValueError(f"Unexpected line: {line!r}")
         sid = int(m_shape.group(1))
+        if sid in shapes:
+            raise ValueError(f"Duplicate shape {sid}")
 
         grid: list[str] = []
         while True:
@@ -83,15 +99,9 @@ def parse_input(lines: Iterable[str]) -> ParsedInput:
             if _SHAPE_HEADER_RE.match(line2) or _REGION_RE.match(line2):
                 pending = raw2
                 break
-            if any(ch not in "#." for ch in line2):
-                raise ValueError(f"Invalid shape row: {line2!r}")
             grid.append(line2)
 
-        if not grid:
-            raise ValueError(f"Shape {sid} has no grid")
-        width = len(grid[0])
-        if any(len(r) != width for r in grid):
-            raise ValueError(f"Shape {sid} is not rectangular")
+        _validate_shape(grid, sid)
         shapes[sid] = grid
 
     if not shapes:
@@ -147,9 +157,8 @@ def _flip_x(cells: Iterable[tuple[int, int]]) -> list[tuple[int, int]]:
 def _orientations_from_grid(grid: list[str]) -> list[ShapeOrientation]:
     """Return all unique rotations and horizontal flips."""
 
+    _validate_shape(grid)
     base = _cells_from_grid(grid)
-    if not base:
-        raise ValueError("Shape has no occupied cells")
 
     seen: set[tuple[tuple[int, int], ...]] = set()
     out: list[ShapeOrientation] = []
