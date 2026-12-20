@@ -11,7 +11,7 @@
 ## Driving it with verify.sh
 
 `verify.sh days`. Every day must exit 0 and print its pinned
-`EXPECTED_SAMPLE_OUTPUT` byte for byte.
+`EXPECTED_SAMPLE_OUTPUT` byte for byte. The lookup must also succeed. If it fails, check the traceback and the `(year, day)` key in `tests/test_cli.py`.
 
 ## Gotchas
 

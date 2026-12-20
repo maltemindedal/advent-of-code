@@ -53,7 +53,7 @@ The suite has four layers:
 
 The output tests also launch the 2026 day 6 and 7 scripts directly. A temporary copy of `utils` resolves input paths inside the test directory. A generated grid exercises the default anchors and an off-centre target. Synthetic instructions locate X. Both scripts also run in an empty input tree to check missing-file errors. CI separately runs `verify.sh days` with `PYTHONPATH` unset so the tests' import paths cannot mask a broken editable install. The verifier's `all` command always skips the owner-only smoke check.
 
-By default the verifier creates a private temporary directory for each invocation. `tests/test_verify.py` exercises this setup through `cleanup` so concurrent runs can be checked without starting another test suite.
+By default the verifier creates a private temporary directory for each invocation. `tests/test_verify.py` checks concurrent evidence creation through `cleanup`. It also runs `days` in a temporary Git repository with a synthetic script and answer table to check missing entries, import failures, script errors and exact output.
 
 ## Design decisions
 
