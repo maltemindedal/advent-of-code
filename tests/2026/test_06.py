@@ -156,6 +156,21 @@ def test_rejects_graphs_that_are_not_grids(lines: list[str], message: str) -> No
         day06.layout(day06.parse_input(lines))
 
 
+@pytest.mark.parametrize(
+    ("neighbours", "message"),
+    [
+        ({1: {2, 9}, 2: {1, 4}, 3: {9, 4}, 4: {2, 3}}, "Unknown light 9"),
+        ({1: {2, 3}, 2: {3, 4}, 3: {2, 4}, 4: {2, 3}}, "both directions"),
+        ({1: {1, 2}, 2: {1, 4}, 3: {4}, 4: {2, 3}}, "connected to itself"),
+    ],
+)
+def test_layout_rejects_invalid_neighbour_maps(
+    neighbours: dict[int, set[int]], message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        day06.layout(neighbours)
+
+
 def test_even_grid_has_no_middle() -> None:
     with pytest.raises(ValueError, match="no single middle"):
         day06.part1(day06.parse_input(["1-2,3", "4-2,3"]))

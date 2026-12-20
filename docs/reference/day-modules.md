@@ -121,7 +121,7 @@ Functions without a leading `_` beyond the entry points above. The tests call se
 | --- | --- | --- |
 | 5 | `reachable(buttons, presses=None, max_value=None) -> set[int]` | Values reachable from 0 within the supplied limits. At least one limit must be set. Negative limits raise `ValueError`. A zero limit leaves only the initial 0. |
 | 5 | `Button.press(value) -> int` | The displayed value after pressing one button, with no display limit. |
-| 6 | `layout(neighbours) -> list[list[int]]` | The lights as rows of the square grid, in one of its eight orientations, found from the wire distances to two corners; raises `ValueError` when the wiring is not a square grid. |
+| 6 | `layout(neighbours) -> list[list[int]]` | Return the square grid in one of its eight orientations using distances from two corners. A direct call requires a neighbour map with both ends of each wire recorded, as produced by `parse_input`. Invalid wiring raises `ValueError`. |
 | 6 | `place(grid, anchors) -> dict[int, tuple[int, int]]` | Every light's coordinates once `grid` is flipped, rotated and shifted onto `anchors`; raises `ValueError` unless exactly one orientation fits. |
 | 7 | `solve(instructions) -> dict[str, tuple[Fraction, Fraction]]` | Every location the instructions pin down, exactly, by Gauss-Jordan elimination of one linear equation per instruction (shared by both axes); raises `ValueError` when instructions contradict each other. A location described the same way as a known one, from an unknown, is found even though no chain of instructions reaches it. |
 | 7 | `Instruction.equation() -> (coefficients, (x, y))` | The instruction as a linear equation over location names. |

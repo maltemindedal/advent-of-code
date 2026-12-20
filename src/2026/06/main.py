@@ -65,6 +65,15 @@ def layout(neighbours: dict[int, set[int]]) -> list[list[int]]:
     size = math.isqrt(len(neighbours))
     if size * size != len(neighbours) or size < 2:
         raise ValueError(f"{len(neighbours)} lights cannot form a square grid of two or more rows")
+    for light, adjacent in neighbours.items():
+        for other in adjacent:
+            if other == light:
+                raise ValueError(f"Light {light} is connected to itself")
+            if other not in neighbours:
+                raise ValueError(f"Unknown light {other} connected to light {light}")
+            if light not in neighbours[other]:
+                raise ValueError(f"Neighbour map must link {light} and {other} in both directions")
+
     corners = sorted(light for light, adjacent in neighbours.items() if len(adjacent) == 2)
     if len(corners) != 4:
         raise ValueError(f"Expected 4 corner lights, found {len(corners)}")
