@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from collections import defaultdict
 from collections.abc import Iterable
 from graphlib import CycleError, TopologicalSorter
 
@@ -27,16 +26,17 @@ def parse_input(lines: Iterable[str]) -> Graph:
         line = raw.strip()
         if not line:
             continue
-        if ":" not in line:
-            raise ValueError(f"Missing ':' separator in line: {line}")
+        if line.count(":") != 1:
+            raise ValueError(f"Expected exactly one ':' separator in line: {line}")
 
         src_part, targets_part = line.split(":", 1)
         src = src_part.strip()
-        if not src:
-            raise ValueError(f"Missing source device in line: {line}")
+        if len(src.split()) != 1:
+            raise ValueError(f"Expected one source device in line: {line}")
+        if src in graph:
+            raise ValueError(f"Duplicate source device: {src}")
 
-        targets = [t for t in targets_part.strip().split() if t]
-        graph[src] = targets
+        graph[src] = targets_part.split()
 
     return graph
 
@@ -69,32 +69,21 @@ def _count_paths(graph: Graph, start: str, end: str, required: tuple[str, ...]) 
     except CycleError as exc:
         raise ValueError("Cycle detected in graph reachable from start") from exc
 
-    if any(r not in reachable for r in required):
+    required_nodes = set(required)
+    if not required_nodes <= reachable:
         return 0
 
-    # With no required devices there is just one count per node.
-    k = len(required)
-    all_mask = (1 << k) - 1
-    req_bits = {name: 1 << i for i, name in enumerate(required)}
-
-    def bit_for(node: str) -> int:
-        return req_bits.get(node, 0)
-
-    dp: dict[str, list[int]] = defaultdict(lambda: [0] * (1 << k))
-    start_mask = bit_for(start)
-    dp[start][start_mask] = 1
-
+    counts = {start: 1}
     for node in order:
-        node_state = dp[node]
+        count = counts.get(node, 0)
+        if node in required_nodes:
+            # All predecessors have been processed. Any other partial path
+            # has bypassed this device and can never visit it later.
+            counts = {node: count}
         for nxt in graph.get(node, []):
-            nxt_bit = bit_for(nxt)
-            nxt_state = dp[nxt]
-            for mask, count in enumerate(node_state):
-                if count == 0:
-                    continue
-                nxt_state[mask | nxt_bit] += count
+            counts[nxt] = counts.get(nxt, 0) + count
 
-    return dp[end][all_mask]
+    return counts.get(end, 0)
 
 
 def part1(graph: Graph, start: str = START_PART1, end: str = END) -> int:
@@ -109,11 +98,7 @@ def part2(
     end: str = END,
     required: tuple[str, ...] = REQUIRED_PART2,
 ) -> int:
-    """Count paths that visit every required node in a DAG.
-
-    Tracks reachable states with a bitmask DP over a topological ordering,
-    avoiding the need for a general-purpose solver.
-    """
+    """Count paths visiting every required device, ignoring order and duplicates."""
 
     return _count_paths(graph, start, end, required)
 

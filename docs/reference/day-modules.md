@@ -37,7 +37,7 @@ Names starting with `_` are internal helpers.
 | 8 | `list[Point3D]` | `(points, pairs_to_connect=1000)` | `(points)` |
 | 9 | `list[Point]` | `(points)` | `(points)` counts whole tiles. The polygon sweep uses exact half-tile coordinates so large translations preserve the area. |
 | 10 | `list[Machine]` | `(machines)` | `(machines)`: solved with `utils.z3_helpers`. Infeasible machines contribute `INF`. Inconclusive checks raise `ValueError` |
-| 11 | `Graph` (`dict[str, list[str]]`) | `(graph, start="you", end="out")` | `(graph, start="svr", end="out", required=("dac", "fft"))`. Both parts count in topological order without recursion. An unreachable end gives zero. Otherwise a cycle reachable from the start raises `ValueError`. |
+| 11 | `Graph` (`dict[str, list[str]]`). Each nonblank line has one source name, a colon and zero or more target names. Duplicate sources raise `ValueError`. | `(graph, start="you", end="out")` | `(graph, start="svr", end="out", required=("dac", "fft"))`. Part 2 treats `required` as a set, which may include the endpoints. Both parts count in topological order without recursion. An unreachable end gives zero. Otherwise a cycle reachable from the start raises `ValueError`. |
 | 12 | `ParsedInput` | `(parsed)` | `(parsed)`: returns the same value as `part1` |
 
 `parse_input` accepts `list[str]` on days 1 to 9 and any `Iterable[str]` on days 10 to 12.
