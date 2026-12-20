@@ -32,7 +32,7 @@ Names starting with `_` are internal helpers.
 | 3 | `list[str]` | `(banks)` | `(banks)` |
 | 4 | `list[str]` (rows containing only `@` and `.`, with equal widths) | `(grid)` | `(grid)` |
 | 5 | `tuple[list[IdRange], list[int]]` | `(ranges, available_ids)` | `(ranges, available_ids=None)`: `available_ids` does not affect the result |
-| 6 | `list[Problem]` | `(problems)` | `(lines)`: takes the raw input lines and parses them with `parse_input_columns` |
+| 6 | `list[Problem]` (both reading orders require exactly one `+` or `*` per problem) | `(problems)` | `(lines)`: takes the raw input lines and parses them with `parse_input_columns` |
 | 7 | (no `parse_input`) | `(lines)` | `(lines)` |
 | 8 | `list[Point3D]` | `(points, pairs_to_connect=1000)` | `(points)` |
 | 9 | `list[Point]` | `(points)` | `(points)` counts whole tiles. The polygon sweep uses exact half-tile coordinates so large translations preserve the area. |
