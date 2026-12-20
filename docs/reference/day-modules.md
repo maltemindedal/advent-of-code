@@ -38,7 +38,7 @@ Names starting with `_` are internal helpers.
 | 9 | `list[Point]` | `(points)` | `(points)` counts whole tiles. The polygon sweep uses exact half-tile coordinates so large translations preserve the area. |
 | 10 | `list[Machine]` | `(machines)` | `(machines)`: solved with `utils.z3_helpers`. Infeasible machines contribute `INF`. Inconclusive checks raise `ValueError` |
 | 11 | `Graph` (`dict[str, list[str]]`). Each nonblank line has one source name, a colon and zero or more target names. Duplicate sources raise `ValueError`. | `(graph, start="you", end="out")` | `(graph, start="svr", end="out", required=("dac", "fft"))`. Part 2 treats `required` as a set, which may include the endpoints. Both parts count in topological order without recursion. An unreachable end gives zero. Otherwise a cycle reachable from the start raises `ValueError`. |
-| 12 | `ParsedInput` | `(parsed)` | `(parsed)`: returns the same value as `part1` |
+| 12 | `ParsedInput`. Shape IDs must be unique and consecutive starting at zero. Each grid must be rectangular, use only `.` and `#`, and contain at least one `#`. | `(parsed)` | `(parsed)`: returns the same value as `part1` |
 
 `parse_input` accepts `list[str]` on days 1 to 9 and any `Iterable[str]` on days 10 to 12.
 
@@ -113,7 +113,7 @@ Functions without a leading `_` beyond the entry points above. The tests call se
 | 8 | `connect_closest(points, pairs_to_connect, distance) -> CircuitResult` | Connect the closest pairs and return the circuit sizes. |
 | 8 | `last_connection_product(points, distance) -> int` | Return the X-coordinate product of the edge that finishes connectivity. |
 | 9 | `largest_rectangle_two_corners(points) -> int` | Largest area using any two red tiles as opposite corners. |
-| 12 | `can_fit_region(shapes, region) -> bool` | Exact up to 220 cells and 14 pieces. Above either bound, the area and individual shape checks can accept impossible packings. See [the decision](../architecture/overview.md#day-12-decides-large-regions-by-area-and-bounds-only). |
+| 12 | `can_fit_region(shapes, region) -> bool` | Both `parse_input` and direct calls require valid shapes, positive dimensions and one nonnegative count per shape ID. Exact up to 220 cells and 14 pieces. Above either bound, the area and individual shape checks can accept impossible packings. See [the decision](../architecture/overview.md#day-12-decides-large-regions-by-area-and-bounds-only). |
 
 2026:
 

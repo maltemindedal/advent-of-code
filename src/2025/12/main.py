@@ -28,6 +28,35 @@ _REGION_RE = re.compile(r"^(\d+)x(\d+):\s*(.*)$")
 _SHAPE_HEADER_RE = re.compile(r"^(\d+):\s*$")
 
 
+def _validate_shape(grid: list[str], sid: int | None = None) -> None:
+    label = "Shape" if sid is None else f"Shape {sid}"
+    if not grid:
+        raise ValueError(f"{label} has no grid")
+    width = len(grid[0])
+    for row in grid:
+        if len(row) != width:
+            raise ValueError(f"{label} is not rectangular")
+        if any(ch not in "#." for ch in row):
+            raise ValueError(f"Invalid shape row: {row!r}")
+    if not any("#" in row for row in grid):
+        raise ValueError(f"{label} has no occupied cells")
+
+
+def _validate_region(shapes: dict[int, list[str]], region: tuple[int, int, list[int]]) -> None:
+    w, h, counts = region
+    if not shapes:
+        raise ValueError("No shapes found")
+    if w <= 0 or h <= 0:
+        raise ValueError(f"Invalid region size: {w}x{h}")
+    for sid in range(len(counts)):
+        if sid not in shapes:
+            raise ValueError(f"Missing shape {sid}")
+    if len(counts) != len(shapes):
+        raise ValueError(f"Region count vector needs one entry per shape, got {len(counts)}")
+    if any(c < 0 for c in counts):
+        raise ValueError("Present counts cannot be negative")
+
+
 def parse_input(lines: Iterable[str]) -> ParsedInput:
     """Parse the present shapes and regions.
 
@@ -71,6 +100,8 @@ def parse_input(lines: Iterable[str]) -> ParsedInput:
         if not m_shape:
             raise ValueError(f"Unexpected line: {line!r}")
         sid = int(m_shape.group(1))
+        if sid in shapes:
+            raise ValueError(f"Duplicate shape {sid}")
 
         grid: list[str] = []
         while True:
@@ -83,33 +114,15 @@ def parse_input(lines: Iterable[str]) -> ParsedInput:
             if _SHAPE_HEADER_RE.match(line2) or _REGION_RE.match(line2):
                 pending = raw2
                 break
-            if any(ch not in "#." for ch in line2):
-                raise ValueError(f"Invalid shape row: {line2!r}")
             grid.append(line2)
 
-        if not grid:
-            raise ValueError(f"Shape {sid} has no grid")
-        width = len(grid[0])
-        if any(len(r) != width for r in grid):
-            raise ValueError(f"Shape {sid} is not rectangular")
+        _validate_shape(grid, sid)
         shapes[sid] = grid
 
-    if not shapes:
-        raise ValueError("No shapes found")
     if not regions:
         raise ValueError("No regions found")
-
-    # Validate region count vectors
-    n_shapes = max(shapes) + 1
-    for w, h, counts in regions:
-        if w <= 0 or h <= 0:
-            raise ValueError(f"Invalid region size: {w}x{h}")
-        if len(counts) != n_shapes:
-            raise ValueError(
-                f"Region count vector length {len(counts)} does not match shapes 0..{n_shapes - 1}"
-            )
-        if any(c < 0 for c in counts):
-            raise ValueError("Present counts cannot be negative")
+    for region in regions:
+        _validate_region(shapes, region)
 
     return ParsedInput(shapes=shapes, regions=regions)
 
@@ -147,9 +160,8 @@ def _flip_x(cells: Iterable[tuple[int, int]]) -> list[tuple[int, int]]:
 def _orientations_from_grid(grid: list[str]) -> list[ShapeOrientation]:
     """Return all unique rotations and horizontal flips."""
 
+    _validate_shape(grid)
     base = _cells_from_grid(grid)
-    if not base:
-        raise ValueError("Shape has no occupied cells")
 
     seen: set[tuple[tuple[int, int], ...]] = set()
     out: list[ShapeOrientation] = []
@@ -270,6 +282,7 @@ def can_fit_region(shapes: dict[int, list[str]], region: tuple[int, int, list[in
     the provided 2025 Day 12 input sizes.
     """
 
+    _validate_region(shapes, region)
     w, h, counts = region
     n_shapes = len(counts)
 
@@ -278,10 +291,7 @@ def can_fit_region(shapes: dict[int, list[str]], region: tuple[int, int, list[in
     areas: list[int] = []
     min_bounds_ok = True
     for sid in range(n_shapes):
-        grid = shapes.get(sid)
-        if grid is None:
-            raise ValueError(f"Missing shape {sid}")
-        oris = list(_cached_orientations(tuple(grid)))
+        oris = list(_cached_orientations(tuple(shapes[sid])))
         shape_oris.append(oris)
         areas.append(len(oris[0].cells))
         if counts[sid] > 0 and all(ori.width > w or ori.height > h for ori in oris):
