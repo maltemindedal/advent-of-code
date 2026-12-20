@@ -103,7 +103,7 @@ Importing the module raises ``ImportError("z3-solver is required. Install with `
 | `int_var(name: str)` | `z3.ArithRef` | Integer (not real) variable named `name`. |
 | `add_constraints(solver: SolverLike, *constraints: object)` | `None` | Adds constraints. A plain Python `bool` is accepted. |
 | `sum_expr(terms: Sequence[z3.ArithRef])` | `z3.ArithRef \| int` | Sum of `terms`. An empty sequence returns the Python `int` `0`. |
-| `minimize_expr(solver: z3.Optimize, expr: z3.ArithRef \| int)` | `None` | Adds a minimisation objective. |
+| `minimize_expr(solver: z3.Optimize, expr: z3.ArithRef \| int)` | `None` | Adds a minimisation objective. Python integers, including the zero from `sum_expr([])`, become integer constants in the optimizer's context. |
 | `check_solver(solver: SolverLike)` | `z3.CheckSatResult` | Runs the solver: `SAT`, `z3.unsat` or `z3.unknown`. |
 | `eval_int(model: z3.ModelRef, expr: z3.ExprRef)` | `int` | Value of `expr` in `model`. Variables the model leaves unconstrained evaluate to `0`. |
 

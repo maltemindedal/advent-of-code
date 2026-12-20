@@ -64,6 +64,20 @@ def test_empty_sum_is_plain_zero() -> None:
     assert isinstance(total, int)
 
 
+def test_empty_sum_is_a_valid_objective() -> None:
+    optimizer = make_optimizer()
+    minimize_expr(optimizer, sum_expr([]))
+    assert check_solver(optimizer) == SAT
+    assert eval_int(optimizer.model(), optimizer.objectives()[0]) == 0
+
+
+def test_integer_objective_uses_the_optimizer_context() -> None:
+    optimizer = z3.Optimize(ctx=z3.Context())
+    minimize_expr(optimizer, -7)
+    assert check_solver(optimizer) == SAT
+    assert eval_int(optimizer.model(), optimizer.objectives()[0]) == -7
+
+
 def test_python_bool_is_an_accepted_constraint() -> None:
     # `0 == 0` from an empty sum arrives as a plain bool.
     solver = make_solver()
