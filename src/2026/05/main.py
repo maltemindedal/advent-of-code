@@ -78,6 +78,11 @@ def reachable(
 
     if presses is None and max_value is None:
         raise ValueError("Give presses or max_value; with neither the values are unbounded")
+    if presses is not None and presses < 0:
+        raise ValueError("presses cannot be negative")
+    if max_value is not None and max_value < 0:
+        raise ValueError("max_value cannot be negative")
+
     seen: set[int] = {0}
     # Values first reached after exactly as many presses as the loop has made.
     frontier: set[int] = {0}

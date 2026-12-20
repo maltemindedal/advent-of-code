@@ -119,7 +119,7 @@ Functions without a leading `_` beyond the entry points above. The tests call se
 
 | Day | Function | Description |
 | --- | --- | --- |
-| 5 | `reachable(buttons, presses=None, max_value=None) -> set[int]` | Values the screen can show starting from 0, within `presses` presses, skipping any press whose result exceeds `max_value`; raises `ValueError` when both are `None`. |
+| 5 | `reachable(buttons, presses=None, max_value=None) -> set[int]` | Values reachable from 0 within the supplied limits. At least one limit must be set. Negative limits raise `ValueError`. A zero limit leaves only the initial 0. |
 | 5 | `Button.press(value) -> int` | The displayed value after pressing one button, with no display limit. |
 | 6 | `layout(neighbours) -> list[list[int]]` | The lights as rows of the square grid, in one of its eight orientations, found from the wire distances to two corners; raises `ValueError` when the wiring is not a square grid. |
 | 6 | `place(grid, anchors) -> dict[int, tuple[int, int]]` | Every light's coordinates once `grid` is flipped, rotated and shifted onto `anchors`; raises `ValueError` unless exactly one orientation fits. |

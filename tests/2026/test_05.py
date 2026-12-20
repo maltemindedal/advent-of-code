@@ -157,6 +157,25 @@ def test_press_past_four_digits_does_nothing() -> None:
     assert day05.reachable(buttons, max_value=9999) == {0, 4096, 8192}
 
 
+def test_negative_limits_are_invalid_even_with_another_bound() -> None:
+    buttons = day05.parse_input(["[5]"])
+    with pytest.raises(ValueError, match="presses"):
+        day05.part1(buttons, presses=-1)
+    with pytest.raises(ValueError, match="max_value"):
+        day05.part2(buttons, max_value=-1)
+    with pytest.raises(ValueError, match="presses"):
+        day05.reachable(buttons, presses=-1, max_value=0)
+    with pytest.raises(ValueError, match="max_value"):
+        day05.reachable(buttons, presses=0, max_value=-1)
+
+
+def test_zero_limits_leave_only_the_initial_display() -> None:
+    buttons = day05.parse_input(["[5]"])
+    assert day05.reachable(buttons, presses=0) == {0}
+    assert day05.reachable(buttons, max_value=0) == {0}
+    assert day05.reachable(buttons, presses=0, max_value=0) == {0}
+
+
 def test_reachable_needs_a_bound() -> None:
     with pytest.raises(ValueError, match="unbounded"):
         day05.reachable(day05.parse_input(["[9]"]))
